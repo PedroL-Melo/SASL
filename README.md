@@ -12,13 +12,50 @@ O projeto foi construído utilizando a arquitetura **MVC** (Model-View-Controlle
 
 ## ⚙️ Pré-requisitos
 
-Antes de rodar o projeto, você vai precisar das seguintes ferramentas instaladas na sua máquina:
-* [XAMPP](https://www.apachefriends.org/pt_br/index.html) (com Apache e MySQL ativados)
-* [Composer](https://getcomposer.org/) (Gerenciador de dependências do PHP)
-* [Node.js e NPM](https://nodejs.org/) (Gerenciador de pacotes do front-end)
-* [Git](https://git-scm.com/)
+Você pode rodar o projeto de duas formas:
+* **Opção 1 (Recomendada): Usando Docker** — Precisa apenas do [Docker Desktop](https://www.docker.com/products/docker-desktop/) e [Git](https://git-scm.com/).
+* **Opção 2: Manualmente** — Precisa de PHP, Composer, Node.js/NPM, Git e [XAMPP](https://www.apachefriends.org/pt_br/index.html).
 
-## 🛠️ Como rodar o projeto localmente
+---
+
+## 🐳 Como rodar com Docker (Recomendado)
+
+Com o Docker, você não precisa instalar PHP, Composer, Node ou XAMPP na sua máquina. Tudo sobe automaticamente em containers!
+
+1. **Clone o repositório e acerte a pasta:**
+   ```bash
+   git clone https://github.com/PedroL-Melo/SASL.git
+   cd SASL
+   ```
+
+2. **Suba os containers (na primeira vez fará o build automaticamente):**
+   ```bash
+   docker compose up -d --build
+   ```
+   > 💡 *O que isso faz automaticamente:*
+   > - Cria o `.env` a partir do `.env.example`.
+   > - Instala todas as dependências do Composer.
+   > - Gera a chave da aplicação (`APP_KEY`).
+   > - Inicia o servidor Web (Nginx), o PHP-FPM, o banco MariaDB e o Vite com hot-reload!
+
+3. **Execute as migrações do banco de dados:**
+   ```bash
+   docker compose exec app php artisan migrate
+   ```
+
+4. **Acesse no navegador:**
+   - Aplicação: [http://localhost:8000](http://localhost:8000)
+   - Vite (Hot-reload de assets): [http://localhost:5173](http://localhost:5173)
+   - MariaDB: disponível na porta `3307` do seu computador (caso queira conectar via DBeaver ou HeidiSQL: Host `127.0.0.1`, Porta `3307`, Usuário `root`, Senha `root`, Database `projeto_alvaro`).
+
+5. **Comandos úteis no Docker:**
+   - **Ver logs:** `docker compose logs -f`
+   - **Comandos Artisan:** `docker compose exec app php artisan <comando>`
+   - **Parar containers:** `docker compose down`
+
+---
+
+## 🛠️ Como rodar o projeto manualmente (Sem Docker)
 
 Siga o passo a passo abaixo para rodar o SASL no seu computador:
 
