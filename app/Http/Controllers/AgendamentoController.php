@@ -7,6 +7,7 @@ use App\Models\Sala;
 use App\Models\Laboratorio;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class AgendamentoController extends Controller
 {
@@ -17,7 +18,13 @@ class AgendamentoController extends Controller
             ->where('data_hora_fim', '<', now())
             ->update(['status_agendamento' => 'concluida']);
 
-        $agendamentos = Agendamento::with(['user', 'sala', 'laboratorio'])->orderBy('data_hora_inicio', 'desc')->get();
+        $query = Agendamento::with(['user', 'sala', 'laboratorio'])->orderBy('data_hora_inicio', 'desc');
+
+        if (Auth::user()->status_usuario !== 'professor') {
+            $query->where('user_id', Auth::id());
+        }
+
+        $agendamentos = $query->get();
         return view('agendamentos.index', compact('agendamentos'));
     }
 
@@ -31,8 +38,14 @@ class AgendamentoController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'sala_id' => 'nullable|exists:salas,id',
-            'laboratorio_id' => 'nullable|exists:laboratorios,id',
+            'sala_id' => [
+                'nullable',
+                Rule::exists('salas', 'id')->where('status_sala', 'disponivel'),
+            ],
+            'laboratorio_id' => [
+                'nullable',
+                Rule::exists('laboratorios', 'id')->where('status_laboratorio', 'disponivel'),
+            ],
             'data_hora_inicio' => 'required|date',
             'data_hora_fim' => 'required|date|after:data_hora_inicio',
         ]);
@@ -83,12 +96,22 @@ class AgendamentoController extends Controller
 
     public function show(Agendamento $agendamento)
     {
+        if (Auth::user()->status_usuario !== 'professor' && $agendamento->user_id !== Auth::id()) {
+            abort(403, 'Acesso negado a este agendamento.');
+        }
+
         $agendamento->load(['user', 'sala', 'laboratorio']);
         return view('agendamentos.show', compact('agendamento'));
     }
 
     public function edit(Agendamento $agendamento)
     {
+        $isProfessor = Auth::user()->status_usuario === 'professor';
+
+        if (!$isProfessor && ($agendamento->user_id !== Auth::id() || $agendamento->status_agendamento !== 'pendente')) {
+            abort(403, 'Você não tem permissão para editar este agendamento.');
+        }
+
         $salas = Sala::where('status_sala', 'disponivel')->get();
         $laboratorios = Laboratorio::where('status_laboratorio', 'disponivel')->get();
         return view('agendamentos.edit', compact('agendamento', 'salas', 'laboratorios'));
@@ -96,12 +119,28 @@ class AgendamentoController extends Controller
 
     public function update(Request $request, Agendamento $agendamento)
     {
+        $isProfessor = Auth::user()->status_usuario === 'professor';
+
+        if (!$isProfessor && ($agendamento->user_id !== Auth::id() || $agendamento->status_agendamento !== 'pendente')) {
+            abort(403, 'Você não tem permissão para atualizar este agendamento.');
+        }
+
+        $allowedStatuses = $isProfessor
+            ? 'pendente,aprovado,rejeitado,cancelado,concluida'
+            : 'pendente,cancelado';
+
         $validated = $request->validate([
-            'sala_id' => 'nullable|exists:salas,id',
-            'laboratorio_id' => 'nullable|exists:laboratorios,id',
+            'sala_id' => [
+                'nullable',
+                Rule::exists('salas', 'id')->where('status_sala', 'disponivel'),
+            ],
+            'laboratorio_id' => [
+                'nullable',
+                Rule::exists('laboratorios', 'id')->where('status_laboratorio', 'disponivel'),
+            ],
             'data_hora_inicio' => 'required|date',
             'data_hora_fim' => 'required|date|after:data_hora_inicio',
-            'status_agendamento' => 'required|string|in:pendente,aprovado,rejeitado,cancelado,concluida',
+            'status_agendamento' => 'required|string|in:' . $allowedStatuses,
         ]);
 
         if (empty($validated['sala_id']) && empty($validated['laboratorio_id'])) {
@@ -139,6 +178,16 @@ class AgendamentoController extends Controller
 
     public function destroy(Agendamento $agendamento)
     {
+        $isProfessor = Auth::user()->status_usuario === 'professor';
+
+        if (!$isProfessor && $agendamento->user_id !== Auth::id()) {
+            abort(403, 'Você não tem permissão para cancelar este agendamento.');
+        }
+
+        if (in_array($agendamento->status_agendamento, ['cancelado', 'concluida'], true)) {
+            return back()->withErrors(['error' => 'Este agendamento não pode mais ser cancelado.']);
+        }
+
         $agendamento->update(['status_agendamento' => 'cancelado']);
 
         return redirect()->route('agendamentos.index')->with('success', 'Agendamento cancelado com sucesso.');
