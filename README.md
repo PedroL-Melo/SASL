@@ -38,28 +38,18 @@ Com o Docker, você não precisa instalar PHP, Composer, Node ou XAMPP na sua m�
    > - Gera a chave da aplicação (`APP_KEY`).
    > - Inicia o servidor Web (Nginx), o PHP-FPM, o banco MariaDB e o Vite com hot-reload!
 
-3. **Instalação de Dependências e Configuração do Banco:**
+3. **Execute as migrações e popule o banco de dados:**
    ```bash
-   docker compose exec app composer install
-
-   docker compose exec app php artisan key:generate
-
    docker compose exec app php artisan migrate --seed
    ```
-   > Como os volumes do Docker mapeiam a sua máquina local (o que pode ocultar a pasta vendor gerada no
-   > build), instale as dependências diretamente dentro do container da aplicação e gere a chave do projeto.
+   > *(O `entrypoint.sh` já cria o `.env`, instala o Composer no volume `vendor_data` e gera a `APP_KEY` automaticamente na subida do container.)*
 
-4. **Execute as migrações do banco de dados:**
-   ```bash
-   docker compose exec app php artisan migrate
-   ```
-
-5. **Acesse no navegador:**
+4. **Acesse no navegador:**
    - Aplicação: [http://localhost:8000](http://localhost:8000)
    - Vite (Hot-reload de assets): [http://localhost:5173](http://localhost:5173)
    - MariaDB: disponível na porta `3307` do seu computador (caso queira conectar via DBeaver ou HeidiSQL: Host `127.0.0.1`, Porta `3307`, Usuário `root`, Senha `root`, Database `projeto_alvaro`).
 
-6. **Contas Padrão (Seeder):**
+5. **Contas Padrão (Seeder):**
    Ao executar `docker compose exec app php artisan migrate --seed`, o sistema cria automaticamente (de forma idempotente via `firstOrCreate`) os usuários padrão de cada cargo:
 
    | Cargo | E-mail | Senha | Observação |
@@ -71,7 +61,7 @@ Com o Docker, você não precisa instalar PHP, Composer, Node ou XAMPP na sua m�
 
    > Novos usuários cadastrados pela tela de registro (`/register`) entram com o cargo **`pendente`** até serem liberados pelo **Admin Principal**.
 
-7. **Comandos úteis no Docker:**
+6. **Comandos úteis no Docker:**
    - **Ver logs:** `docker compose logs -f`
    - **Comandos Artisan:** `docker compose exec app php artisan <comando>`
    - **Rodar testes (Pest):** `docker compose exec app php artisan test`
