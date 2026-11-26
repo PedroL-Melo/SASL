@@ -16,6 +16,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Criação do Admin Principal (configurável via .env)
+        User::firstOrCreate(
+            ['email' => env('ADMIN_EMAIL', 'admin@sasl.local')],
+            [
+                'name' => env('ADMIN_NAME', 'Administrador Principal'),
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
+                'status_usuario' => 'professor',
+                'email_verified_at' => now(),
+            ]
+        );
+
         // Criação do Professor (Administrador)
         User::firstOrCreate(
             ['email' => 'professor@ifac.edu.br'],
