@@ -17,21 +17,21 @@ test('endpoint de disponibilidade retorna horarios livres, pendentes e aprovados
         'status_sala' => 'disponivel',
     ]);
 
-    // 07:30-08:20 aprovado
+    // 07:00-07:50 aprovado
     Agendamento::create([
         'user_id' => $aluno->id,
         'sala_id' => $sala->id,
-        'data_hora_inicio' => "{$data} 07:30:00",
-        'data_hora_fim' => "{$data} 08:20:00",
+        'data_hora_inicio' => "{$data} 07:00:00",
+        'data_hora_fim' => "{$data} 07:50:00",
         'status_agendamento' => 'aprovado',
     ]);
 
-    // 08:20-09:10 pendente
+    // 07:50-08:40 pendente
     Agendamento::create([
         'user_id' => $aluno->id,
         'sala_id' => $sala->id,
-        'data_hora_inicio' => "{$data} 08:20:00",
-        'data_hora_fim' => "{$data} 09:10:00",
+        'data_hora_inicio' => "{$data} 07:50:00",
+        'data_hora_fim' => "{$data} 08:40:00",
         'status_agendamento' => 'pendente',
     ]);
 
@@ -49,9 +49,13 @@ test('endpoint de disponibilidade retorna horarios livres, pendentes e aprovados
     $manha = collect($response->json('turnos'))->firstWhere('nome', 'Manhã');
     $horarios = collect($manha['horarios'])->keyBy('valor');
 
-    expect($horarios['07:30-08:20']['status'])->toBe('aprovado')
-        ->and($horarios['08:20-09:10']['status'])->toBe('pendente')
-        ->and($horarios['09:30-10:20']['status'])->toBe('disponivel');
+    expect($horarios)->toHaveCount(6)
+        ->and($horarios['07:00-07:50']['status'])->toBe('aprovado')
+        ->and($horarios['07:50-08:40']['status'])->toBe('pendente')
+        ->and($horarios['08:40-09:30']['status'])->toBe('disponivel')
+        ->and($horarios['09:50-10:40']['status'])->toBe('disponivel')
+        ->and($horarios['10:40-11:30']['status'])->toBe('disponivel')
+        ->and($horarios['11:30-12:20']['status'])->toBe('disponivel');
 });
 
 test('criar agendamento em horario livre funciona e muda status na disponibilidade', function () {
@@ -70,7 +74,7 @@ test('criar agendamento em horario livre funciona e muda status na disponibilida
         ->post(route('agendamentos.store'), [
             'laboratorio_id' => $lab->id,
             'data' => $data,
-            'horarios' => ['13:30-14:20', '14:20-15:10'],
+            'horarios' => ['09:50-10:40', '10:40-11:30'],
         ])
         ->assertRedirect(route('agendamentos.index'));
 
@@ -82,12 +86,12 @@ test('criar agendamento em horario livre funciona e muda status na disponibilida
         'data' => $data,
     ]));
 
-    $tarde = collect($response->json('turnos'))->firstWhere('nome', 'Tarde');
-    $horarios = collect($tarde['horarios'])->keyBy('valor');
+    $manha = collect($response->json('turnos'))->firstWhere('nome', 'Manhã');
+    $horarios = collect($manha['horarios'])->keyBy('valor');
 
-    expect($horarios['13:30-14:20']['status'])->toBe('pendente')
-        ->and($horarios['14:20-15:10']['status'])->toBe('pendente')
-        ->and($horarios['15:30-16:20']['status'])->toBe('disponivel');
+    expect($horarios['09:50-10:40']['status'])->toBe('pendente')
+        ->and($horarios['10:40-11:30']['status'])->toBe('pendente')
+        ->and($horarios['11:30-12:20']['status'])->toBe('disponivel');
 });
 
 test('tentar agendar horario ja ocupado retorna erro de validacao e nao salva no banco', function () {
@@ -106,8 +110,8 @@ test('tentar agendar horario ja ocupado retorna erro de validacao e nao salva no
     Agendamento::create([
         'user_id' => $aluno1->id,
         'sala_id' => $sala->id,
-        'data_hora_inicio' => "{$data} 09:30:00",
-        'data_hora_fim' => "{$data} 10:20:00",
+        'data_hora_inicio' => "{$data} 08:40:00",
+        'data_hora_fim' => "{$data} 09:30:00",
         'status_agendamento' => 'aprovado',
     ]);
 
@@ -115,7 +119,7 @@ test('tentar agendar horario ja ocupado retorna erro de validacao e nao salva no
         ->post(route('agendamentos.store'), [
             'sala_id' => $sala->id,
             'data' => $data,
-            'horarios' => ['09:30-10:20'],
+            'horarios' => ['08:40-09:30'],
         ]);
 
     $response->assertSessionHasErrors('horarios');
