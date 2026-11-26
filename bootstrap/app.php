@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'isProfessor' => \App\Http\Middleware\IsProfessor::class,
+            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+            'activeRole' => \App\Http\Middleware\EnsureUserNotPendente::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

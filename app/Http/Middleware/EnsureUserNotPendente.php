@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class IsProfessor
+class EnsureUserNotPendente
 {
     /**
      * Handle an incoming request.
@@ -15,8 +15,10 @@ class IsProfessor
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->check() || auth()->user()->status_usuario !== 'professor') {
-            abort(403, 'Acesso negado. Apenas professores podem acessar esta área.');
+        $user = $request->user();
+
+        if ($user && $user->isPendente()) {
+            return redirect()->route('conta.pendente');
         }
 
         return $next($request);
