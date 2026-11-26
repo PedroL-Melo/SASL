@@ -17,7 +17,7 @@ test('seeder cria o admin principal com credenciais e perfil corretos', function
 
     expect($admin)->not->toBeNull()
         ->and($admin->name)->toBe($adminName)
-        ->and($admin->status_usuario)->toBe('professor')
+        ->and($admin->role)->toBe(User::ROLE_ADMIN)
         ->and($admin->email_verified_at)->not->toBeNull()
         ->and(Hash::check($adminPassword, $admin->password))->toBeTrue();
 });
@@ -29,7 +29,7 @@ test('seeder e idempotente e nao duplica o admin principal nem registros iniciai
     $adminEmail = env('ADMIN_EMAIL', 'admin@sasl.local');
 
     expect(User::where('email', $adminEmail)->count())->toBe(1)
-        ->and(User::count())->toBe(3)
+        ->and(User::count())->toBe(4)
         ->and(Sala::count())->toBe(1)
         ->and(Laboratorio::count())->toBe(1);
 });
@@ -49,5 +49,5 @@ test('admin principal criado pelo seeder consegue autenticar e acessar areas pro
     $response->assertRedirect(route('dashboard', absolute: false));
 
     $this->get('/dashboard')->assertOk();
-    $this->get('/salas')->assertOk();
+    $this->get('/admin/usuarios')->assertOk();
 });

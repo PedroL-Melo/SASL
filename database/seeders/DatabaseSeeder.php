@@ -22,18 +22,33 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => env('ADMIN_NAME', 'Administrador Principal'),
                 'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
-                'status_usuario' => 'professor',
+                'role' => User::ROLE_ADMIN,
+                'status_usuario' => 'ativo',
                 'email_verified_at' => now(),
             ]
         );
 
-        // Criação do Professor (Administrador)
+        // Criação do Gestor de Espaços
         User::firstOrCreate(
-            ['email' => 'professor@ifac.edu.br'],
+            ['email' => 'gestor@ifac.edu.br'],
             [
-                'name' => 'Professor (Admin)',
+                'name' => 'Gestor de Espaços',
                 'password' => Hash::make('password'),
-                'status_usuario' => 'professor',
+                'role' => User::ROLE_GESTOR_ESPACOS,
+                'status_usuario' => 'ativo',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Criação do Aprovador
+        User::firstOrCreate(
+            ['email' => 'aprovador@ifac.edu.br'],
+            [
+                'name' => 'Aprovador',
+                'password' => Hash::make('password'),
+                'role' => User::ROLE_APROVADOR,
+                'status_usuario' => 'ativo',
+                'email_verified_at' => now(),
             ]
         );
 
@@ -43,7 +58,9 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Aluno',
                 'password' => Hash::make('password'),
-                'status_usuario' => 'aluno',
+                'role' => User::ROLE_ALUNO,
+                'status_usuario' => 'ativo',
+                'email_verified_at' => now(),
             ]
         );
 
