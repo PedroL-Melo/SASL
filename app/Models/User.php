@@ -13,6 +13,20 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_PENDENTE = 'pendente';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_GESTOR_ESPACOS = 'gestor_espacos';
+    public const ROLE_APROVADOR = 'aprovador';
+    public const ROLE_ALUNO = 'aluno';
+
+    public const ROLES = [
+        self::ROLE_PENDENTE,
+        self::ROLE_ADMIN,
+        self::ROLE_GESTOR_ESPACOS,
+        self::ROLE_APROVADOR,
+        self::ROLE_ALUNO,
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -23,6 +37,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
         'status_usuario',
     ];
 
@@ -54,5 +69,37 @@ class User extends Authenticatable
     public function agendamentos()
     {
         return $this->hasMany(Agendamento::class);
+    }
+
+    public function isPendente(): bool
+    {
+        return $this->role === self::ROLE_PENDENTE;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isGestorEspacos(): bool
+    {
+        return $this->role === self::ROLE_GESTOR_ESPACOS;
+    }
+
+    public function isAprovador(): bool
+    {
+        return $this->role === self::ROLE_APROVADOR;
+    }
+
+    public function isAluno(): bool
+    {
+        return $this->role === self::ROLE_ALUNO;
+    }
+
+    public function hasRole(string|array $roles): bool
+    {
+        $allowed = is_array($roles) ? $roles : [$roles];
+
+        return in_array($this->role, $allowed, true);
     }
 }

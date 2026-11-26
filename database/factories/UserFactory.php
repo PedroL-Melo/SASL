@@ -27,11 +27,47 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'status_usuario' => 'aluno',
+            'role' => User::ROLE_ALUNO,
+            'status_usuario' => 'ativo',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function pendente(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_PENDENTE,
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_ADMIN,
+        ]);
+    }
+
+    public function gestorEspacos(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_GESTOR_ESPACOS,
+        ]);
+    }
+
+    public function aprovador(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_APROVADOR,
+        ]);
+    }
+
+    public function aluno(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_ALUNO,
+        ]);
     }
 
     /**
