@@ -45,7 +45,8 @@ Com o Docker, você não precisa instalar PHP, Composer, Node ou XAMPP na sua m�
    > *(O `entrypoint.sh` já cria o `.env`, instala o Composer no volume `vendor_data` e gera a `APP_KEY` automaticamente na subida do container.)*
 
 4. **Acesse no navegador:**
-   - Aplicação: [http://localhost:8000](http://localhost:8000)
+   - Aplicação (SASL): [http://localhost:8000](http://localhost:8000)
+   - Wiki / Documentação do SASL: [http://localhost:8080](http://localhost:8080)
    - Vite (Hot-reload de assets): [http://localhost:5173](http://localhost:5173)
    - MariaDB: disponível na porta `3307` do seu computador (caso queira conectar via DBeaver ou HeidiSQL: Host `127.0.0.1`, Porta `3307`, Usuário `root`, Senha `root`, Database `projeto_alvaro`).
 
