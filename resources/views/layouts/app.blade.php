@@ -36,34 +36,66 @@
 
       <!-- Navigation Links -->
       <nav class="mt-4 px-4 space-y-2">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('dashboard') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-          Início
-        </a>
-
-        <a href="{{ route('agendamentos.create') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('agendamentos.create') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
-          Agendar
-        </a>
-
-        <a href="{{ route('agendamentos.index') }}" class="flex items-center justify-between px-4 py-3 rounded-lg {{ request()->routeIs('agendamentos.index') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
-          <div class="flex items-center gap-3">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-            Minhas reservas
-          </div>
-          @if(Auth::user()->status_usuario === 'professor')
-            @php $pendentes = \App\Models\Agendamento::where('status_agendamento', 'pendente')->count(); @endphp
-            @if($pendentes > 0)
-              <span class="bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendentes }}</span>
-            @endif
-          @endif
-        </a>
-
-        @if(Auth::user()->status_usuario === 'professor')
-          <a href="{{ route('salas.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('salas.*') || request()->routeIs('laboratorios.*') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-            Salas e laboratórios
+        @if(Auth::user()->isPendente())
+          <a href="{{ route('conta.pendente') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('conta.pendente') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Aguardando Liberação
           </a>
+        @else
+          <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('dashboard') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Início
+          </a>
+
+          @if(Auth::user()->isAdmin())
+            <a href="{{ route('admin.users.index') }}" class="flex items-center justify-between px-4 py-3 rounded-lg {{ request()->routeIs('admin.users.*') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+              <div class="flex items-center gap-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Usuários
+              </div>
+              @php $usuariosPendentes = \App\Models\User::where('role', \App\Models\User::ROLE_PENDENTE)->count(); @endphp
+              @if($usuariosPendentes > 0)
+                <span class="bg-yellow-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $usuariosPendentes }}</span>
+              @endif
+            </a>
+          @endif
+
+          @if(Auth::user()->isGestorEspacos())
+            <a href="{{ route('salas.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('salas.*') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+              Salas
+            </a>
+
+            <a href="{{ route('laboratorios.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('laboratorios.*') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+              Laboratórios
+            </a>
+          @endif
+
+          @if(Auth::user()->isAluno())
+            <a href="{{ route('agendamentos.create') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('agendamentos.create') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+              Agendar
+            </a>
+
+            <a href="{{ route('agendamentos.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg {{ request()->routeIs('agendamentos.index') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+              Minhas reservas
+            </a>
+          @endif
+
+          @if(Auth::user()->isAprovador())
+            <a href="{{ route('agendamentos.index') }}" class="flex items-center justify-between px-4 py-3 rounded-lg {{ request()->routeIs('agendamentos.*') ? 'bg-[#76A068] text-gray-900 font-bold' : 'text-gray-700 hover:bg-gray-200' }}">
+              <div class="flex items-center gap-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                Solicitações
+              </div>
+              @php $pendentes = \App\Models\Agendamento::where('status_agendamento', 'pendente')->count(); @endphp
+              @if($pendentes > 0)
+                <span class="bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendentes }}</span>
+              @endif
+            </a>
+          @endif
         @endif
       </nav>
     </div>
