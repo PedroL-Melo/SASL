@@ -59,10 +59,17 @@ Com o Docker, você não precisa instalar PHP, Composer, Node ou XAMPP na sua m�
    - Vite (Hot-reload de assets): [http://localhost:5173](http://localhost:5173)
    - MariaDB: disponível na porta `3307` do seu computador (caso queira conectar via DBeaver ou HeidiSQL: Host `127.0.0.1`, Porta `3307`, Usuário `root`, Senha `root`, Database `projeto_alvaro`).
 
-6. **Comandos úteis no Docker:**
+6. **Admin Principal (Seeder padrão):**
+   Ao executar `docker compose exec app php artisan migrate --seed`, o sistema cria automaticamente (de forma idempotente via `firstOrCreate`) o **Admin Principal**:
+   - **E-mail:** `admin@sasl.local` (configurável via `ADMIN_EMAIL` no `.env`)
+   - **Senha:** `admin123` (configurável via `ADMIN_PASSWORD` no `.env`)
+   - **Nome:** `Administrador Principal` (configurável via `ADMIN_NAME` no `.env`)
+
+7. **Comandos úteis no Docker:**
    - **Ver logs:** `docker compose logs -f`
    - **Comandos Artisan:** `docker compose exec app php artisan <comando>`
-   - **Parar containers:** `docker compose down`
+   - **Rodar testes (Pest):** `docker compose exec app php artisan test`
+   - **Parar containers:** `docker compose down` *(os dados do MariaDB persistem no volume `mariadb_data`)*
 
 ---
 
