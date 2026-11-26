@@ -20,7 +20,7 @@ class AgendamentoController extends Controller
 
         $query = Agendamento::with(['user', 'sala', 'laboratorio'])->orderBy('data_hora_inicio', 'desc');
 
-        if (Auth::user()->status_usuario !== 'professor') {
+        if (!Auth::user()->isAprovador()) {
             $query->where('user_id', Auth::id());
         }
 
@@ -80,13 +80,8 @@ class AgendamentoController extends Controller
             $validated['status_agendamento'] = 'rejeitado';
             $message = 'Agendamento registrado como REJEITADO automaticamente devido a choque de horário com uma reserva aprovada.';
         } else {
-            if (Auth::user()->status_usuario === 'professor') {
-                $validated['status_agendamento'] = 'aprovado';
-                $message = 'Agendamento APROVADO com sucesso.';
-            } else {
-                $validated['status_agendamento'] = 'pendente';
-                $message = 'Agendamento solicitado e está PENDENTE de aprovação do professor.';
-            }
+            $validated['status_agendamento'] = 'pendente';
+            $message = 'Agendamento solicitado e está PENDENTE de aprovação.';
         }
 
         Agendamento::create($validated);
@@ -96,7 +91,7 @@ class AgendamentoController extends Controller
 
     public function show(Agendamento $agendamento)
     {
-        if (Auth::user()->status_usuario !== 'professor' && $agendamento->user_id !== Auth::id()) {
+        if (!Auth::user()->isAprovador() && $agendamento->user_id !== Auth::id()) {
             abort(403, 'Acesso negado a este agendamento.');
         }
 
@@ -106,9 +101,9 @@ class AgendamentoController extends Controller
 
     public function edit(Agendamento $agendamento)
     {
-        $isProfessor = Auth::user()->status_usuario === 'professor';
+        $isAprovador = Auth::user()->isAprovador();
 
-        if (!$isProfessor && ($agendamento->user_id !== Auth::id() || $agendamento->status_agendamento !== 'pendente')) {
+        if (!$isAprovador && ($agendamento->user_id !== Auth::id() || $agendamento->status_agendamento !== 'pendente')) {
             abort(403, 'Você não tem permissão para editar este agendamento.');
         }
 
@@ -119,13 +114,17 @@ class AgendamentoController extends Controller
 
     public function update(Request $request, Agendamento $agendamento)
     {
-        $isProfessor = Auth::user()->status_usuario === 'professor';
+        $isAprovador = Auth::user()->isAprovador();
 
-        if (!$isProfessor && ($agendamento->user_id !== Auth::id() || $agendamento->status_agendamento !== 'pendente')) {
+        if (!$isAprovador && ($agendamento->user_id !== Auth::id() || $agendamento->status_agendamento !== 'pendente')) {
             abort(403, 'Você não tem permissão para atualizar este agendamento.');
         }
 
-        $allowedStatuses = $isProfessor
+        if (!$isAprovador && in_array($request->input('status_agendamento'), ['aprovado', 'rejeitado'], true)) {
+            abort(403, 'Apenas aprovadores podem aprovar ou rejeitar agendamentos.');
+        }
+
+        $allowedStatuses = $isAprovador
             ? 'pendente,aprovado,rejeitado,cancelado,concluida'
             : 'pendente,cancelado';
 
@@ -176,11 +175,50 @@ class AgendamentoController extends Controller
         return redirect()->route('agendamentos.index')->with('success', 'Agendamento atualizado com sucesso.');
     }
 
+    public function aprovar(Agendamento $agendamento)
+    {
+        if (!Auth::user()->isAprovador()) {
+            abort(403, 'Apenas aprovadores podem aprovar agendamentos.');
+        }
+
+        $overlapQuery = Agendamento::where('status_agendamento', 'aprovado')
+            ->where('id', '!=', $agendamento->id)
+            ->where(function ($query) use ($agendamento) {
+                $query->where('data_hora_inicio', '<', $agendamento->data_hora_fim)
+                    ->where('data_hora_fim', '>', $agendamento->data_hora_inicio);
+            });
+
+        if (!empty($agendamento->sala_id)) {
+            $overlapQuery->where('sala_id', $agendamento->sala_id);
+        } else {
+            $overlapQuery->where('laboratorio_id', $agendamento->laboratorio_id);
+        }
+
+        if ($overlapQuery->exists()) {
+            return back()->withErrors(['error' => 'Não é possível aprovar este agendamento pois há choque de horário com outra reserva já aprovada.']);
+        }
+
+        $agendamento->update(['status_agendamento' => 'aprovado']);
+
+        return redirect()->route('agendamentos.index')->with('success', 'Agendamento aprovado com sucesso.');
+    }
+
+    public function rejeitar(Agendamento $agendamento)
+    {
+        if (!Auth::user()->isAprovador()) {
+            abort(403, 'Apenas aprovadores podem rejeitar agendamentos.');
+        }
+
+        $agendamento->update(['status_agendamento' => 'rejeitado']);
+
+        return redirect()->route('agendamentos.index')->with('success', 'Agendamento rejeitado com sucesso.');
+    }
+
     public function destroy(Agendamento $agendamento)
     {
-        $isProfessor = Auth::user()->status_usuario === 'professor';
+        $isAprovador = Auth::user()->isAprovador();
 
-        if (!$isProfessor && $agendamento->user_id !== Auth::id()) {
+        if (!$isAprovador && $agendamento->user_id !== Auth::id()) {
             abort(403, 'Você não tem permissão para cancelar este agendamento.');
         }
 

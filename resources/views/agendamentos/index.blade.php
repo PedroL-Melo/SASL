@@ -1,10 +1,12 @@
 <x-app-layout>
     <div x-data="{ openCancelModal: false, cancelFormAction: '' }">
         <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold text-gray-800">Minhas Reservas</h2>
+            <h2 class="text-2xl font-bold text-gray-800">{{ Auth::user()->isAprovador() ? 'Solicitações de Agendamento' : 'Minhas Reservas' }}</h2>
+            @if(Auth::user()->isAluno())
             <a href="{{ route('agendamentos.create') }}" class="bg-[#76A068] hover:bg-[#608754] text-gray-900 font-bold px-4 py-2 rounded-lg font-medium transition-colors">
                 + Novo Agendamento
             </a>
+            @endif
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -21,7 +23,7 @@
                 </thead>
                 <tbody>
                     @forelse($agendamentos as $agendamento)
-                        @if(Auth::user()->status_usuario === 'professor' || $agendamento->user_id === Auth::id())
+                        @if(Auth::user()->isAprovador() || $agendamento->user_id === Auth::id())
                         <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                             <td class="p-4 text-gray-800 font-medium">{{ $agendamento->user->name ?? 'Desconhecido' }}</td>
                             <td class="p-4 text-gray-600">
@@ -49,11 +51,24 @@
                                 @endif
                             </td>
                             <td class="p-4 text-right space-x-3">
-                                @if(Auth::user()->status_usuario === 'professor' || $agendamento->status_agendamento === 'pendente')
+                                @if(Auth::user()->isAprovador() && $agendamento->status_agendamento === 'pendente')
+                                    <form action="{{ route('agendamentos.aprovar', $agendamento) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="text-green-600 hover:text-green-800 font-medium text-sm">Aprovar</button>
+                                    </form>
+                                    <form action="{{ route('agendamentos.rejeitar', $agendamento) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="text-orange-600 hover:text-orange-800 font-medium text-sm">Rejeitar</button>
+                                    </form>
+                                @endif
+
+                                @if(Auth::user()->isAprovador() || $agendamento->status_agendamento === 'pendente')
                                     <a href="{{ route('agendamentos.edit', $agendamento) }}" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Editar</a>
                                 @endif
                                 
-                                @if((Auth::user()->status_usuario === 'professor' || $agendamento->user_id === Auth::id()) && !in_array($agendamento->status_agendamento, ['cancelado', 'concluida']))
+                                @if((Auth::user()->isAprovador() || $agendamento->user_id === Auth::id()) && !in_array($agendamento->status_agendamento, ['cancelado', 'concluida']))
                                     <button type="button" @click="openCancelModal = true; cancelFormAction = '{{ route('agendamentos.destroy', $agendamento) }}'" class="text-red-600 hover:text-red-800 font-medium text-sm">
                                         Cancelar
                                     </button>

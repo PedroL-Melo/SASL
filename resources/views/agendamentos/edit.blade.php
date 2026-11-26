@@ -54,7 +54,7 @@
         </div>
       </div>
 
-      @if(Auth::user()->status_usuario === 'professor')
+      @if(Auth::user()->isAprovador())
       <div class="mt-4">
         <label for="status_agendamento" class="block text-sm font-medium text-gray-700 mb-1">Status do Agendamento</label>
         <select name="status_agendamento" id="status_agendamento" required class="w-full rounded-lg border-gray-300 focus:border-[#76A068] focus:ring-[#76A068] shadow-sm">
