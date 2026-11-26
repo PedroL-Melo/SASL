@@ -59,11 +59,17 @@ Com o Docker, você não precisa instalar PHP, Composer, Node ou XAMPP na sua m�
    - Vite (Hot-reload de assets): [http://localhost:5173](http://localhost:5173)
    - MariaDB: disponível na porta `3307` do seu computador (caso queira conectar via DBeaver ou HeidiSQL: Host `127.0.0.1`, Porta `3307`, Usuário `root`, Senha `root`, Database `projeto_alvaro`).
 
-6. **Admin Principal (Seeder padrão):**
-   Ao executar `docker compose exec app php artisan migrate --seed`, o sistema cria automaticamente (de forma idempotente via `firstOrCreate`) o **Admin Principal**:
-   - **E-mail:** `admin@gmail.com` (configurável via `ADMIN_EMAIL` no `.env`)
-   - **Senha:** `admin` (configurável via `ADMIN_PASSWORD` no `.env`)
-   - **Nome:** `Administrador Principal` (configurável via `ADMIN_NAME` no `.env`)
+6. **Contas Padrão (Seeder):**
+   Ao executar `docker compose exec app php artisan migrate --seed`, o sistema cria automaticamente (de forma idempotente via `firstOrCreate`) os usuários padrão de cada cargo:
+
+   | Cargo | E-mail | Senha | Observação |
+   | :--- | :--- | :--- | :--- |
+   | **Admin Principal** (`admin`) | `admin@gmail.com` | `admin` | Configurável via `ADMIN_EMAIL`, `ADMIN_PASSWORD` e `ADMIN_NAME` no `.env` |
+   | **Gestor de Espaços** (`gestor_espacos`) | `gestor@ifac.edu.br` | `password` | Cadastra, edita e exclui Salas e Laboratórios |
+   | **Aprovador** (`aprovador`) | `aprovador@ifac.edu.br` | `password` | Aprova ou rejeita solicitações de agendamento |
+   | **Aluno** (`aluno`) | `aluno@ifac.edu.br` | `password` | Visualiza espaços e solicita agendamentos |
+
+   > Novos usuários cadastrados pela tela de registro (`/register`) entram com o cargo **`pendente`** até serem liberados pelo **Admin Principal**.
 
 7. **Comandos úteis no Docker:**
    - **Ver logs:** `docker compose logs -f`
