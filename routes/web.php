@@ -54,8 +54,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('/agendamentos/{agendamento}/rejeitar', [AgendamentoController::class, 'rejeitar'])->name('agendamentos.rejeitar');
     });
 
-    // Listagem, edição e cancelamento de agendamentos (Aluno e Aprovador)
+    // Listagem, disponibilidade, edição e cancelamento de agendamentos (Aluno e Aprovador)
     Route::middleware('role:aluno,aprovador')->group(function () {
+        Route::get('/agendamentos/disponibilidade', [AgendamentoController::class, 'disponibilidade'])->name('agendamentos.disponibilidade');
         Route::get('/agendamentos', [AgendamentoController::class, 'index'])->name('agendamentos.index');
         Route::get('/agendamentos/{agendamento}', [AgendamentoController::class, 'show'])->name('agendamentos.show');
         Route::get('/agendamentos/{agendamento}/edit', [AgendamentoController::class, 'edit'])->name('agendamentos.edit');
