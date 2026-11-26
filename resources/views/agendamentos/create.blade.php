@@ -1,63 +1,312 @@
 <x-app-layout>
-  <div class="mb-6">
-    <a href="{{ route('agendamentos.index') }}" class="text-gray-500 hover:text-gray-800 text-sm flex items-center gap-1">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-      Voltar para Agendamentos
-    </a>
-  </div>
+    <div class="mb-6">
+        <a href="{{ route('agendamentos.index') }}" class="text-gray-500 hover:text-gray-800 text-sm flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            Voltar para Agendamentos
+        </a>
+    </div>
 
-  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-2xl">
-    <h2 class="text-2xl font-bold text-gray-800 mb-6">Solicitar Novo Agendamento</h2>
+    @if($errors->any())
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-    <form action="{{ route('agendamentos.store') }}" method="POST" class="space-y-4" x-data="{ sala: '{{ old('sala_id', request('sala_id')) }}', lab: '{{ old('laboratorio_id', request('laboratorio_id')) }}' }">
-      @csrf
-      
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label for="sala_id" class="block text-sm font-medium text-gray-700 mb-1">Sala</label>
-          <select name="sala_id" id="sala_id" x-model="sala" @change="if(sala) lab = ''" class="w-full rounded-lg border-gray-300 focus:border-[#76A068] focus:ring-[#76A068] shadow-sm">
-            <option value="">Selecione uma sala...</option>
-            @foreach($salas as $sala)
-              <option value="{{ $sala->id }}" {{ (old('sala_id') == $sala->id || request('sala_id') == $sala->id) ? 'selected' : '' }}>
-                {{ $sala->nome }} (Capacidade: {{ $sala->capacidade }})
-              </option>
-            @endforeach
-          </select>
-          @error('sala_id') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-        </div>
-        <div>
-          <label for="laboratorio_id" class="block text-sm font-medium text-gray-700 mb-1">Laboratório</label>
-          <select name="laboratorio_id" id="laboratorio_id" x-model="lab" @change="if(lab) sala = ''" class="w-full rounded-lg border-gray-300 focus:border-[#76A068] focus:ring-[#76A068] shadow-sm">
-            <option value="">Selecione um laboratório...</option>
-            @foreach($laboratorios as $lab)
-              <option value="{{ $lab->id }}" {{ (old('laboratorio_id') == $lab->id || request('laboratorio_id') == $lab->id) ? 'selected' : '' }}>
-                {{ $lab->nome }} (Capacidade: {{ $lab->capacidade }})
-              </option>
-            @endforeach
-          </select>
-          @error('laboratorio_id') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-        </div>
-      </div>
-      <p class="text-xs text-gray-500 mt-1">Selecione apenas uma Sala OU um Laboratório.</p>
+    @php
+        $espacos = collect($salas)->map(fn ($s) => [
+            'id' => $s->id,
+            'tipo' => 'sala',
+            'nome' => $s->nome,
+            'capacidade' => $s->capacidade,
+            'bloco' => $s->bloco,
+            'piso' => $s->piso,
+        ])->concat(
+            collect($laboratorios)->map(fn ($l) => [
+                'id' => $l->id,
+                'tipo' => 'laboratorio',
+                'nome' => $l->nome,
+                'capacidade' => $l->capacidade,
+                'bloco' => $l->bloco,
+                'piso' => $l->piso,
+            ])
+        )->values();
 
-      <div class="grid grid-cols-2 gap-4 mt-4">
-        <div>
-          <label for="data_hora_inicio" class="block text-sm font-medium text-gray-700 mb-1">Data/Hora de Início</label>
-          <input type="datetime-local" name="data_hora_inicio" id="data_hora_inicio" value="{{ old('data_hora_inicio') }}" required class="w-full rounded-lg border-gray-300 focus:border-[#76A068] focus:ring-[#76A068] shadow-sm">
-          @error('data_hora_inicio') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-        </div>
-        <div>
-          <label for="data_hora_fim" class="block text-sm font-medium text-gray-700 mb-1">Data/Hora de Fim</label>
-          <input type="datetime-local" name="data_hora_fim" id="data_hora_fim" value="{{ old('data_hora_fim') }}" required class="w-full rounded-lg border-gray-300 focus:border-[#76A068] focus:ring-[#76A068] shadow-sm">
-          @error('data_hora_fim') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-        </div>
-      </div>
+        $initialTipo = request('laboratorio_id') || old('laboratorio_id') ? 'laboratorio' : (request('sala_id') || old('sala_id') ? 'sala' : '');
+        $initialId = (int) (old('laboratorio_id') ?: request('laboratorio_id') ?: old('sala_id') ?: request('sala_id') ?: 0);
+        $initialData = old('data', now()->format('Y-m-d'));
+    @endphp
 
-      <div class="pt-4 flex justify-end">
-        <button type="submit" class="bg-[#76A068] hover:bg-[#608754] text-gray-900 font-bold px-6 py-2 rounded-lg transition-colors">
-          Salvar Agendamento
-        </button>
-      </div>
-    </form>
-  </div>
+    <div
+        x-data="agendamentoCalendario({
+            espacos: @js($espacos),
+            disponibilidadeUrl: '{{ route('agendamentos.disponibilidade') }}',
+            initialTipo: '{{ $initialTipo }}',
+            initialId: {{ $initialId }},
+            initialData: '{{ $initialData }}'
+        })"
+        x-init="init()"
+        class="space-y-6"
+    >
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Solicitar Novo Agendamento</h2>
+            <p class="text-sm text-gray-500 mt-1">Escolha uma sala ou laboratório, selecione a data e clique nos horários disponíveis.</p>
+        </div>
+
+        {{-- 1. Seleção do Espaço com Capacidade Visível --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h3 class="text-base font-bold text-gray-800 mb-4">1. Selecione o Espaço</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <template x-for="espaco in espacos" :key="espaco.tipo + '-' + espaco.id">
+                    <button
+                        type="button"
+                        @click="selecionarEspaco(espaco)"
+                        :class="isEspacoSelecionado(espaco)
+                            ? 'border-[#76A068] bg-green-50 ring-2 ring-[#76A068]'
+                            : 'border-gray-200 bg-white hover:border-[#76A068]'"
+                        class="text-left p-4 rounded-xl border transition-all flex flex-col justify-between"
+                    >
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span
+                                    class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
+                                    :class="espaco.tipo === 'sala' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'"
+                                    x-text="espaco.tipo === 'sala' ? 'Sala' : 'Laboratório'"
+                                ></span>
+                            </div>
+                            <div class="font-bold text-gray-900 text-base" x-text="espaco.nome"></div>
+                            <div class="text-xs text-gray-500 mt-0.5" x-text="'Bloco ' + espaco.bloco + ' - ' + (espaco.piso === 0 ? 'Térreo' : espaco.piso + 'º andar')"></div>
+                        </div>
+
+                        <div class="mt-3 pt-2 border-t border-gray-100 text-xs font-semibold text-gray-700" x-text="'Capacidade: ' + espaco.capacidade + ' alunos'"></div>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        {{-- 2. Calendário Interativo e Grade de Horários --}}
+        <div x-show="espacoSelecionado" x-cloak class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
+            {{-- Cabeçalho do Espaço Selecionado --}}
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-gray-100">
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wide text-[#608754]" x-text="espacoSelecionado?.tipo === 'sala' ? 'Sala Selecionada' : 'Laboratório Selecionado'"></div>
+                    <h3 class="text-xl font-bold text-gray-900" x-text="espacoSelecionado?.nome"></h3>
+                    <p class="text-sm text-gray-600 mt-0.5">
+                        <span x-text="'Capacidade: ' + (espacoSelecionado?.capacidade ?? 0) + ' alunos'"></span>
+                        •
+                        <span x-text="'Bloco ' + (espacoSelecionado?.bloco ?? '') + ' - ' + (espacoSelecionado?.piso === 0 ? 'Térreo' : (espacoSelecionado?.piso ?? '') + 'º andar')"></span>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <label for="data_calendario" class="text-sm font-medium text-gray-700">Data:</label>
+                    <input
+                        id="data_calendario"
+                        type="date"
+                        x-model="data"
+                        @change="carregarDisponibilidade()"
+                        class="rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]"
+                    >
+                </div>
+            </div>
+
+            {{-- Navegação rápida pelos próximos 7 dias --}}
+            <div class="flex flex-wrap gap-2">
+                <template x-for="dia in diasSemana" :key="dia.valor">
+                    <button
+                        type="button"
+                        @click="data = dia.valor; carregarDisponibilidade()"
+                        :class="data === dia.valor
+                            ? 'bg-[#76A068] text-white border-[#76A068]'
+                            : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'"
+                        class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors"
+                        x-text="dia.label"
+                    ></button>
+                </template>
+            </div>
+
+            {{-- Legenda --}}
+            <div class="flex flex-wrap gap-4 text-xs text-gray-600">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-green-100 border border-green-400"></span> Disponível</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#76A068]"></span> Selecionado</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-100 border border-yellow-400"></span> Pendente</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-100 border border-red-400"></span> Ocupado</span>
+            </div>
+
+            {{-- Estado de carregamento --}}
+            <div x-show="carregando" class="py-8 text-center text-sm text-gray-500">
+                Carregando horários disponíveis...
+            </div>
+
+            {{-- Grade de Horários por Turno --}}
+            <div x-show="!carregando" class="space-y-5">
+                <template x-for="turno in turnos" :key="turno.nome">
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-700 mb-2" x-text="turno.nome"></h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                            <template x-for="slot in turno.horarios" :key="slot.valor">
+                                <button
+                                    type="button"
+                                    :disabled="slot.status !== 'disponivel'"
+                                    @click="toggleHorario(slot)"
+                                    :class="classeSlot(slot)"
+                                    class="p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1"
+                                >
+                                    <span class="text-sm font-bold" x-text="slot.label"></span>
+                                    <span class="text-[11px] uppercase font-semibold" x-text="rotuloStatus(slot)"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            {{-- Formulário de confirmação --}}
+            <form action="{{ route('agendamentos.store') }}" method="POST" class="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
+                @csrf
+                <input type="hidden" name="sala_id" :value="espacoSelecionado?.tipo === 'sala' ? espacoSelecionado.id : ''">
+                <input type="hidden" name="laboratorio_id" :value="espacoSelecionado?.tipo === 'laboratorio' ? espacoSelecionado.id : ''">
+                <input type="hidden" name="data" :value="data">
+
+                <template x-for="horario in horariosSelecionados" :key="horario">
+                    <input type="hidden" name="horarios[]" :value="horario">
+                </template>
+
+                <div class="text-sm text-gray-600">
+                    <span x-show="horariosSelecionados.length === 0">Clique em um ou mais horários disponíveis para solicitar a reserva.</span>
+                    <span x-show="horariosSelecionados.length > 0" class="font-semibold text-gray-800">
+                        Horários selecionados (<span x-text="horariosSelecionados.length"></span>):
+                        <span class="text-[#608754]" x-text="horariosSelecionados.join(', ')"></span>
+                    </span>
+                </div>
+
+                <button
+                    type="submit"
+                    :disabled="horariosSelecionados.length === 0"
+                    :class="horariosSelecionados.length === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#608754]'"
+                    class="bg-[#76A068] text-white font-bold px-6 py-2.5 rounded-lg transition-colors text-sm"
+                >
+                    Confirmar Agendamento
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function agendamentoCalendario(config) {
+            return {
+                espacos: config.espacos,
+                disponibilidadeUrl: config.disponibilidadeUrl,
+                espacoSelecionado: null,
+                data: config.initialData,
+                turnos: [],
+                horariosSelecionados: [],
+                carregando: false,
+                diasSemana: [],
+
+                init() {
+                    this.gerarDiasSemana();
+
+                    if (config.initialTipo && config.initialId) {
+                        const encontrado = this.espacos.find(
+                            (e) => e.tipo === config.initialTipo && Number(e.id) === Number(config.initialId)
+                        );
+                        if (encontrado) {
+                            this.selecionarEspaco(encontrado);
+                        }
+                    }
+                },
+
+                gerarDiasSemana() {
+                    const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                    const hoje = new Date();
+                    const lista = [];
+                    for (let i = 0; i < 7; i++) {
+                        const d = new Date(hoje);
+                        d.setDate(hoje.getDate() + i);
+                        const yyyy = d.getFullYear();
+                        const mm = String(d.getMonth() + 1).padStart(2, '0');
+                        const dd = String(d.getDate()).padStart(2, '0');
+                        lista.push({
+                            valor: `${yyyy}-${mm}-${dd}`,
+                            label: `${nomes[d.getDay()]} ${dd}/${mm}`,
+                        });
+                    }
+                    this.diasSemana = lista;
+                },
+
+                isEspacoSelecionado(espaco) {
+                    return this.espacoSelecionado &&
+                        this.espacoSelecionado.tipo === espaco.tipo &&
+                        this.espacoSelecionado.id === espaco.id;
+                },
+
+                selecionarEspaco(espaco) {
+                    this.espacoSelecionado = espaco;
+                    this.horariosSelecionados = [];
+                    this.carregarDisponibilidade();
+                },
+
+                async carregarDisponibilidade() {
+                    if (!this.espacoSelecionado || !this.data) return;
+
+                    this.carregando = true;
+                    this.horariosSelecionados = [];
+
+                    const params = new URLSearchParams({
+                        tipo: this.espacoSelecionado.tipo,
+                        espaco_id: this.espacoSelecionado.id,
+                        data: this.data,
+                    });
+
+                    try {
+                        const res = await fetch(`${this.disponibilidadeUrl}?${params.toString()}`, {
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        if (res.ok) {
+                            const json = await res.json();
+                            this.turnos = json.turnos || [];
+                        }
+                    } finally {
+                        this.carregando = false;
+                    }
+                },
+
+                toggleHorario(slot) {
+                    if (slot.status !== 'disponivel') return;
+
+                    const idx = this.horariosSelecionados.indexOf(slot.valor);
+                    if (idx === -1) {
+                        this.horariosSelecionados.push(slot.valor);
+                    } else {
+                        this.horariosSelecionados.splice(idx, 1);
+                    }
+                },
+
+                classeSlot(slot) {
+                    if (slot.status === 'aprovado') {
+                        return 'bg-red-50 border-red-200 text-red-600 cursor-not-allowed opacity-80';
+                    }
+                    if (slot.status === 'pendente') {
+                        return 'bg-yellow-50 border-yellow-200 text-yellow-700 cursor-not-allowed opacity-85';
+                    }
+                    if (this.horariosSelecionados.includes(slot.valor)) {
+                        return 'bg-[#76A068] border-[#608754] text-white shadow-sm';
+                    }
+                    return 'bg-green-50 border-green-200 text-green-800 hover:bg-green-100 cursor-pointer';
+                },
+
+                rotuloStatus(slot) {
+                    if (slot.status === 'aprovado') return 'Ocupado';
+                    if (slot.status === 'pendente') return 'Pendente';
+                    if (this.horariosSelecionados.includes(slot.valor)) return 'Selecionado';
+                    return 'Disponível';
+                },
+            };
+        }
+    </script>
 </x-app-layout>

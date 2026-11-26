@@ -56,7 +56,7 @@
 
         {{-- Conteúdo inferior: capacidade + botão --}}
         <div class="w-full mt-3 pt-3 border-t border-gray-100">
-          <p class="text-[11px] text-gray-400 mb-2">Capacidade: {{ $sala->capacidade }} pessoas</p>
+          <p class="text-[11px] text-gray-400 mb-2">Capacidade: {{ $sala->capacidade }} alunos</p>
           <a href="{{ $btnLink }}" class="block w-full py-2 rounded-lg text-sm font-semibold transition-colors {{ $btnClasses }}">
             {{ $btnText }}
           </a>
@@ -93,7 +93,7 @@
 
         {{-- Conteúdo inferior: capacidade + botão --}}
         <div class="w-full mt-3 pt-3 border-t border-gray-100">
-          <p class="text-[11px] text-gray-400 mb-2">Capacidade: {{ $lab->capacidade }} pessoas</p>
+          <p class="text-[11px] text-gray-400 mb-2">Capacidade: {{ $lab->capacidade }} alunos</p>
           <a href="{{ $btnLink }}" class="block w-full py-2 rounded-lg text-sm font-semibold transition-colors {{ $btnClasses }}">
             {{ $btnText }}
           </a>
