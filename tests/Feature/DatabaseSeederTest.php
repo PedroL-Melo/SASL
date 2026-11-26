@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Hash;
 test('seeder cria o admin principal com credenciais e perfil corretos', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $adminEmail = env('ADMIN_EMAIL', 'admin@sasl.local');
+    $adminEmail = env('ADMIN_EMAIL', 'admin@gmail.com');
     $adminName = env('ADMIN_NAME', 'Administrador Principal');
-    $adminPassword = env('ADMIN_PASSWORD', 'admin123');
+    $adminPassword = env('ADMIN_PASSWORD', 'admin');
 
     $admin = User::where('email', $adminEmail)->first();
 
@@ -26,7 +26,7 @@ test('seeder e idempotente e nao duplica o admin principal nem registros iniciai
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
-    $adminEmail = env('ADMIN_EMAIL', 'admin@sasl.local');
+    $adminEmail = env('ADMIN_EMAIL', 'admin@gmail.com');
 
     expect(User::where('email', $adminEmail)->count())->toBe(1)
         ->and(User::count())->toBe(4)
@@ -37,8 +37,8 @@ test('seeder e idempotente e nao duplica o admin principal nem registros iniciai
 test('admin principal criado pelo seeder consegue autenticar e acessar areas protegidas', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $adminEmail = env('ADMIN_EMAIL', 'admin@sasl.local');
-    $adminPassword = env('ADMIN_PASSWORD', 'admin123');
+    $adminEmail = env('ADMIN_EMAIL', 'admin@gmail.com');
+    $adminPassword = env('ADMIN_PASSWORD', 'admin');
 
     $response = $this->post('/login', [
         'email' => $adminEmail,

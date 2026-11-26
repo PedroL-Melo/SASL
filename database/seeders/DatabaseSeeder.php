@@ -18,10 +18,10 @@ class DatabaseSeeder extends Seeder
     {
         // Criação do Admin Principal (configurável via .env)
         User::firstOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@sasl.local')],
+            ['email' => env('ADMIN_EMAIL', 'admin@gmail.com')],
             [
                 'name' => env('ADMIN_NAME', 'Administrador Principal'),
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'admin')),
                 'role' => User::ROLE_ADMIN,
                 'status_usuario' => 'ativo',
                 'email_verified_at' => now(),
