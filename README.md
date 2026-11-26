@@ -61,8 +61,8 @@ Com o Docker, você não precisa instalar PHP, Composer, Node ou XAMPP na sua m�
 
 6. **Admin Principal (Seeder padrão):**
    Ao executar `docker compose exec app php artisan migrate --seed`, o sistema cria automaticamente (de forma idempotente via `firstOrCreate`) o **Admin Principal**:
-   - **E-mail:** `admin@sasl.local` (configurável via `ADMIN_EMAIL` no `.env`)
-   - **Senha:** `admin123` (configurável via `ADMIN_PASSWORD` no `.env`)
+   - **E-mail:** `admin@gmail.com` (configurável via `ADMIN_EMAIL` no `.env`)
+   - **Senha:** `admin` (configurável via `ADMIN_PASSWORD` no `.env`)
    - **Nome:** `Administrador Principal` (configurável via `ADMIN_NAME` no `.env`)
 
 7. **Comandos úteis no Docker:**
