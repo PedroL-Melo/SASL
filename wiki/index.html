@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR" x-data="wikiApp()" :class="{ 'dark': darkMode }">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiki SASL — Documentação e Tutoriais | IFAC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ifac: {
+              50: '#f3f8f1',
+              100: '#e2efe0',
+              500: '#76A068',
+              600: '#608754',
+              700: '#496b3f',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-slate-950 text-gray-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Barra Superior (estilo Wiki.js) -->
+  <header class="sticky top-0 z-40 h-16 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-screen-2xl mx-auto h-full px-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 rounded-lg text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label="Abrir menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <a href="#visao-geral" @click.prevent="selectPage('visao-geral')" class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-ifac-500 text-white flex items-center justify-center font-bold shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div class="leading-tight">
+            <div class="font-bold text-base text-gray-900 dark:text-white">Wiki SASL</div>
+            <div class="text-[11px] text-gray-500 dark:text-slate-400">IFAC • Manuais e Tutoriais</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Busca Instantânea -->
+      <div class="flex-1 max-w-md relative hidden sm:block">
+        <svg class="w-4 h-4 absolute left-3 top-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input
+          type="text"
+          x-model="search"
+          placeholder="Buscar tutoriais, cargos, horários..."
+          class="w-full pl-9 pr-4 py-2 text-sm rounded-lg bg-gray-100 dark:bg-slate-800 border border-transparent focus:border-ifac-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition"
+        />
+        <div
+          x-show="search.trim().length > 0"
+          x-cloak
+          @click.away="search = ''"
+          class="absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden z-50"
+        >
+          <template x-if="filteredPages.length === 0">
+            <div class="p-4 text-sm text-gray-500 text-center">Nenhum tópico encontrado.</div>
+          </template>
+          <template x-for="item in filteredPages" :key="item.id">
+            <button
+              type="button"
+              @click="selectPage(item.id); search = ''"
+              class="w-full text-left px-4 py-2.5 hover:bg-ifac-50 dark:hover:bg-slate-800 border-b border-gray-100 dark:border-slate-800 last:border-0"
+            >
+              <div class="text-sm font-semibold text-gray-900 dark:text-white" x-text="item.title"></div>
+              <div class="text-xs text-gray-500 dark:text-slate-400" x-text="item.group"></div>
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <!-- Ações Direita -->
+      <div class="flex items-center gap-2">
+        <a
+          href="http://localhost:8000"
+          target="_blank"
+          rel="noopener"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ifac-500 hover:bg-ifac-600 text-white text-xs font-semibold transition"
+        >
+          Abrir SASL
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+
+        <button
+          @click="toggleDark()"
+          class="p-2 rounded-lg text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition"
+          :title="darkMode ? 'Modo claro' : 'Modo escuro'"
+        >
+          <svg x-show="!darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg x-show="darkMode" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Corpo Principal -->
+  <div class="flex-1 max-w-screen-2xl w-full mx-auto flex relative">
+
+    <!-- Sidebar Esquerda -->
+    <aside
+      :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+      class="fixed lg:sticky top-16 left-0 z-30 w-72 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 overflow-y-auto p-4 transition-transform duration-200"
+    >
+      <template x-for="group in menuGroups" :key="group.name">
+        <div class="mb-5">
+          <div class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500" x-text="group.name"></div>
+          <nav class="space-y-1">
+            <template x-for="page in group.items" :key="page.id">
+              <button
+                type="button"
+                @click="selectPage(page.id)"
+                :class="activePage === page.id
+                  ? 'bg-ifac-50 dark:bg-ifac-700/25 text-ifac-700 dark:text-ifac-100 font-semibold border-l-4 border-ifac-500'
+                  : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 border-l-4 border-transparent'"
+                class="w-full text-left px-3 py-2 rounded-r-lg text-sm flex items-center gap-2 transition"
+              >
+                <span x-text="page.icon"></span>
+                <span x-text="page.title"></span>
+              </button>
+            </template>
+          </nav>
+        </div>
+      </template>
+    </aside>
+
+    <!-- Conteúdo Central -->
+    <main class="flex-1 min-w-0 px-6 sm:px-10 py-8">
+      <div class="max-w-4xl mx-auto">
+
+        <!-- Breadcrumb -->
+        <div class="text-xs text-gray-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+          <span>Wiki SASL</span>
+          <span>/</span>
+          <span x-text="currentPageMeta.group"></span>
+          <span>/</span>
+          <span class="font-semibold text-ifac-600 dark:text-ifac-500" x-text="currentPageMeta.title"></span>
+        </div>
+
+        <!-- PÁGINA 1: VISÃO GERAL -->
+        <article x-show="activePage === 'visao-geral'" class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">🏫 SASL — Procedimentos e Tutoriais</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">
+              Sistema de Agendamento de Salas e Laboratórios desenvolvido no curso de Informática para Internet do <strong>IFAC</strong>.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-ifac-50 dark:bg-ifac-700/20 border border-ifac-500/30 text-sm">
+            <strong>💡 Objetivo desta Wiki:</strong> Centralizar os manuais operacionais, permissões por cargo (RBAC), grade de horários da escola e instruções de execução do SASL com Docker.
+          </div>
+
+          <section class="space-y-3">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white">📌 Visão Geral da Arquitetura</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm">
+                <div class="font-bold text-gray-900 dark:text-white mb-1">Back-end &amp; Banco</div>
+                <p class="text-sm text-gray-600 dark:text-slate-300">Laravel (PHP 8.3), arquitetura MVC, MariaDB 11 com persistência em volume Docker e testes automatizados com Pest.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm">
+                <div class="font-bold text-gray-900 dark:text-white mb-1">Front-end Interativo</div>
+                <p class="text-sm text-gray-600 dark:text-slate-300">Blade + Tailwind CSS (Laravel Breeze) + Alpine.js com calendário interativo e consulta de disponibilidade em tempo real.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white">📚 Tutoriais Disponíveis</h2>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <button @click="selectPage('tutorial-admin')" class="p-4 text-left rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-ifac-500 transition">
+                <div class="font-bold">👑 Admin Principal</div>
+                <div class="text-xs text-gray-500 dark:text-slate-400 mt-1">Aprovar contas pendentes e atribuir cargos.</div>
+              </button>
+              <button @click="selectPage('tutorial-gestor')" class="p-4 text-left rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-ifac-500 transition">
+                <div class="font-bold">🏢 Gestor de Espaços</div>
+                <div class="text-xs text-gray-500 dark:text-slate-400 mt-1">Cadastrar, editar e excluir Salas e Laboratórios.</div>
+              </button>
+              <button @click="selectPage('tutorial-aprovador')" class="p-4 text-left rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-ifac-500 transition">
+                <div class="font-bold">✅ Aprovador</div>
+                <div class="text-xs text-gray-500 dark:text-slate-400 mt-1">Revisar solicitações e aprovar ou rejeitar reservas.</div>
+              </button>
+              <button @click="selectPage('tutorial-aluno')" class="p-4 text-left rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-ifac-500 transition">
+                <div class="font-bold">🎓 Aluno</div>
+                <div class="text-xs text-gray-500 dark:text-slate-400 mt-1">Escolher espaço com capacidade e agendar no calendário.</div>
+              </button>
+            </div>
+          </section>
+        </article>
+
+        <!-- PÁGINA 2: INSTALAÇÃO E DOCKER -->
+        <article x-show="activePage === 'docker'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">🐳 Instalação e Execução com Docker</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">Suba todo o ambiente (PHP, Nginx, MariaDB, Vite e esta Wiki) sem instalar dependências locais.</p>
+          </div>
+
+          <section class="space-y-3">
+            <h2 class="text-xl font-bold">1. Clonar e iniciar containers</h2>
+            <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm overflow-x-auto"><code>git clone https://github.com/PedroL-Melo/SASL.git
+cd SASL
+docker compose up -d --build
+docker compose exec app php artisan migrate --seed</code></pre>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-xl font-bold">2. Portas dos Serviços</h2>
+            <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-200">
+                  <tr>
+                    <th class="p-3">Serviço</th>
+                    <th class="p-3">Endereço</th>
+                    <th class="p-3">Descrição</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-slate-800">
+                  <tr><td class="p-3 font-semibold">SASL Principal</td><td class="p-3"><code>http://localhost:8000</code></td><td class="p-3">Aplicação Laravel (Nginx + PHP-FPM)</td></tr>
+                  <tr><td class="p-3 font-semibold">Wiki SASL</td><td class="p-3"><code>http://localhost:8080</code></td><td class="p-3">Site de documentação e tutoriais (porta separada)</td></tr>
+                  <tr><td class="p-3 font-semibold">Vite</td><td class="p-3"><code>http://localhost:5173</code></td><td class="p-3">Hot-reload de assets front-end</td></tr>
+                  <tr><td class="p-3 font-semibold">MariaDB 11</td><td class="p-3"><code>127.0.0.1:3307</code></td><td class="p-3">Banco persistido no volume <code>mariadb_data</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-xl font-bold">3. Contas Padrão (Seeder)</h2>
+            <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-100 dark:bg-slate-800">
+                  <tr><th class="p-3">Cargo</th><th class="p-3">E-mail</th><th class="p-3">Senha</th></tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-slate-800">
+                  <tr><td class="p-3 font-semibold">Admin Principal</td><td class="p-3"><code>admin@gmail.com</code></td><td class="p-3"><code>admin</code></td></tr>
+                  <tr><td class="p-3 font-semibold">Gestor de Espaços</td><td class="p-3"><code>gestor@ifac.edu.br</code></td><td class="p-3"><code>password</code></td></tr>
+                  <tr><td class="p-3 font-semibold">Aprovador</td><td class="p-3"><code>aprovador@ifac.edu.br</code></td><td class="p-3"><code>password</code></td></tr>
+                  <tr><td class="p-3 font-semibold">Aluno</td><td class="p-3"><code>aluno@ifac.edu.br</code></td><td class="p-3"><code>password</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </article>
+
+        <!-- PÁGINA 3: RBAC -->
+        <article x-show="activePage === 'rbac'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">🔐 Perfis e Permissões (RBAC)</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">O acesso às rotas e aos itens do menu lateral é controlado rigorosamente pelo cargo (<code>role</code>) de cada usuário.</p>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-100 dark:bg-slate-800">
+                <tr>
+                  <th class="p-3">Cargo</th>
+                  <th class="p-3">Gerir Usuários</th>
+                  <th class="p-3">Salas / Labs</th>
+                  <th class="p-3">Solicitar Reserva</th>
+                  <th class="p-3">Aprovar / Rejeitar</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-slate-800">
+                <tr><td class="p-3 font-semibold"><code>pendente</code></td><td class="p-3">❌</td><td class="p-3">❌</td><td class="p-3">❌</td><td class="p-3">❌</td></tr>
+                <tr><td class="p-3 font-semibold"><code>admin</code></td><td class="p-3">✅</td><td class="p-3">❌</td><td class="p-3">❌</td><td class="p-3">❌</td></tr>
+                <tr><td class="p-3 font-semibold"><code>gestor_espacos</code></td><td class="p-3">❌</td><td class="p-3">✅</td><td class="p-3">❌</td><td class="p-3">❌</td></tr>
+                <tr><td class="p-3 font-semibold"><code>aprovador</code></td><td class="p-3">❌</td><td class="p-3">❌</td><td class="p-3">❌</td><td class="p-3">✅</td></tr>
+                <tr><td class="p-3 font-semibold"><code>aluno</code></td><td class="p-3">❌</td><td class="p-3">❌</td><td class="p-3">✅</td><td class="p-3">❌</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-300/50 text-sm">
+            <strong>⚠️ Contas recém-criadas:</strong> Todo usuário que se cadastra em <code>/register</code> entra automaticamente como <code>pendente</code> e vê apenas a tela de espera até ser liberado pelo Admin Principal.
+          </div>
+        </article>
+
+        <!-- PÁGINA 4: TUTORIAL ADMIN -->
+        <article x-show="activePage === 'tutorial-admin'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">👑 Tutorial: Admin Principal</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">Como gerenciar usuários e liberar contas pendentes.</p>
+          </div>
+          <ol class="list-decimal list-inside space-y-3 text-sm sm:text-base">
+            <li>Faça login com <code>admin@gmail.com</code> e senha <code>admin</code>.</li>
+            <li>No menu lateral esquerdo, clique em <strong>Usuários</strong> (o badge amarelo indica quantas contas estão pendentes).</li>
+            <li>Localize o usuário na tabela (contas <code>pendente</code> aparecem no topo).</li>
+            <li>Selecione o novo cargo (<code>aluno</code>, <code>gestor_espacos</code>, <code>aprovador</code> ou <code>admin</code>) e clique em <strong>Salvar</strong>.</li>
+          </ol>
+        </article>
+
+        <!-- PÁGINA 5: TUTORIAL GESTOR -->
+        <article x-show="activePage === 'tutorial-gestor'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">🏢 Tutorial: Gestor de Espaços</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">Como cadastrar, editar e excluir Salas e Laboratórios.</p>
+          </div>
+          <ol class="list-decimal list-inside space-y-3 text-sm sm:text-base">
+            <li>Acesse o sistema com um usuário do cargo <code>gestor_espacos</code> (ex: <code>gestor@ifac.edu.br</code>).</li>
+            <li>Use o menu lateral <strong>Salas</strong> ou <strong>Laboratórios</strong>.</li>
+            <li>Clique em <strong>+ Nova Sala</strong> (ou <strong>+ Novo Laboratório</strong>) e informe nome, <strong>capacidade de alunos</strong>, bloco, piso e status (<code>disponivel</code>, <code>manutencao</code> ou <code>inativo</code>).</li>
+            <li>Apenas espaços com status <code>disponivel</code> aparecem para agendamento dos alunos.</li>
+          </ol>
+        </article>
+
+        <!-- PÁGINA 6: TUTORIAL APROVADOR -->
+        <article x-show="activePage === 'tutorial-aprovador'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">✅ Tutorial: Aprovador</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">Como analisar e decidir sobre pedidos de agendamento.</p>
+          </div>
+          <ol class="list-decimal list-inside space-y-3 text-sm sm:text-base">
+            <li>Acesse com o cargo <code>aprovador</code> (ex: <code>aprovador@ifac.edu.br</code>).</li>
+            <li>No menu lateral, clique em <strong>Solicitações</strong> (o badge vermelho exibe o total de pedidos pendentes).</li>
+            <li>Para cada pedido pendente, clique diretamente em <strong>Aprovar</strong> ou <strong>Rejeitar</strong>.</li>
+            <li>O sistema valida automaticamente conflitos de horário antes de aprovar qualquer reserva.</li>
+          </ol>
+        </article>
+
+        <!-- PÁGINA 7: TUTORIAL ALUNO -->
+        <article x-show="activePage === 'tutorial-aluno'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">🎓 Tutorial: Aluno</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">Como solicitar uma sala ou laboratório pelo calendário interativo.</p>
+          </div>
+          <ol class="list-decimal list-inside space-y-3 text-sm sm:text-base">
+            <li>Faça login com uma conta <code>aluno</code> (ex: <code>aluno@ifac.edu.br</code>).</li>
+            <li>No menu lateral, clique em <strong>Agendar</strong> (ou clique em <strong>Agendar</strong> em qualquer card do Início).</li>
+            <li>Escolha a <strong>Sala</strong> ou <strong>Laboratório</strong> conferindo a <strong>Capacidade de alunos</strong> exibida no card.</li>
+            <li>Selecione a data desejada (pelo calendário ou pelos atalhos dos próximos 7 dias).</li>
+            <li>Clique em um ou mais blocos <strong>Disponíveis</strong> (verdes) e clique em <strong>Confirmar Agendamento</strong>.</li>
+            <li>Acompanhe o status (<code>pendente</code>, <code>aprovado</code>, <code>rejeitado</code>) em <strong>Minhas reservas</strong>.</li>
+          </ol>
+        </article>
+
+        <!-- PÁGINA 8: GRADE DE HORÁRIOS -->
+        <article x-show="activePage === 'horarios'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">⏰ Grade de Horários e Regras</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">Os agendamentos seguem a grade fixa escolar de 50 minutos configurada em <code>config/horarios.php</code>.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-center">
+              <div class="text-xs text-gray-500">1º Horário</div>
+              <div class="font-bold text-lg text-ifac-600">07:00 - 07:50</div>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-center">
+              <div class="text-xs text-gray-500">2º Horário</div>
+              <div class="font-bold text-lg text-ifac-600">07:50 - 08:40</div>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-center">
+              <div class="text-xs text-gray-500">3º Horário</div>
+              <div class="font-bold text-lg text-ifac-600">08:40 - 09:30</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-gray-100 dark:bg-slate-800 text-center text-sm font-semibold text-gray-600 dark:text-slate-300">
+            ☕ Intervalo: 09:30 - 09:50 (20 minutos)
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-center">
+              <div class="text-xs text-gray-500">4º Horário</div>
+              <div class="font-bold text-lg text-ifac-600">09:50 - 10:40</div>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-center">
+              <div class="text-xs text-gray-500">5º Horário</div>
+              <div class="font-bold text-lg text-ifac-600">10:40 - 11:30</div>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-center">
+              <div class="text-xs text-gray-500">6º Horário</div>
+              <div class="font-bold text-lg text-ifac-600">11:30 - 12:20</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-300/40 text-sm">
+            <strong>🛡️ Proteção contra Double Booking:</strong> Mesmo que dois usuários tentem reservar o mesmo horário simultaneamente, o back-end bloqueia o conflito dentro de transação (<code>DB::transaction</code>) e impede o salvamento duplicado.
+          </div>
+        </article>
+
+        <!-- PÁGINA 9: SUPORTE E EQUIPE -->
+        <article x-show="activePage === 'suporte'" x-cloak class="space-y-6">
+          <div class="border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">🛠️ Suporte e Equipe</h1>
+            <p class="mt-2 text-gray-600 dark:text-slate-300">Informações da equipe do projeto SASL — IFAC.</p>
+          </div>
+
+          <section class="space-y-2">
+            <h2 class="text-xl font-bold">👥 Equipe de Desenvolvimento</h2>
+            <ul class="grid sm:grid-cols-2 gap-2 text-sm">
+              <li class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">Pedro Lucas</li>
+              <li class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">Aline Vitória</li>
+              <li class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">Esther Motta</li>
+              <li class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">Ana Letícia</li>
+              <li class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">Vinícius Santos</li>
+              <li class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">Giovanni Santos</li>
+            </ul>
+          </section>
+
+          <section class="space-y-2">
+            <h2 class="text-xl font-bold">🧪 Comandos de Verificação</h2>
+            <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm overflow-x-auto"><code># Rodar toda a suíte de testes automatizados (Pest)
+docker compose exec app php artisan test
+
+# Parar os containers mantendo os dados do banco
+docker compose down</code></pre>
+          </section>
+        </article>
+
+      </div>
+    </main>
+  </div>
+
+  <footer class="border-t border-gray-200 dark:border-slate-800 py-4 text-center text-xs text-gray-500 dark:text-slate-400">
+    Wiki SASL • Sistema de Agendamento de Salas e Laboratórios — IFAC
+  </footer>
+
+  <script>
+    function wikiApp() {
+      return {
+        darkMode: false,
+        sidebarOpen: false,
+        search: '',
+        activePage: 'visao-geral',
+        menuGroups: [
+          {
+            name: 'Introdução',
+            items: [
+              { id: 'visao-geral', title: 'Visão Geral', icon: '🏫', keywords: 'inicio sobre sistema ifac arquitetura' },
+              { id: 'docker', title: 'Instalação e Docker', icon: '🐳', keywords: 'docker compose portas senha admin banco mariadb' },
+              { id: 'rbac', title: 'Perfis e Permissões', icon: '🔐', keywords: 'cargos rbac pendente admin gestor aprovador aluno' },
+            ],
+          },
+          {
+            name: 'Tutoriais por Cargo',
+            items: [
+              { id: 'tutorial-admin', title: 'Admin Principal', icon: '👑', keywords: 'admin usuarios liberar conta pendente cargo' },
+              { id: 'tutorial-gestor', title: 'Gestor de Espaços', icon: '🏢', keywords: 'salas laboratorios capacidade criar editar' },
+              { id: 'tutorial-aprovador', title: 'Aprovador', icon: '✅', keywords: 'aprovar rejeitar solicitacoes pedidos' },
+              { id: 'tutorial-aluno', title: 'Aluno', icon: '🎓', keywords: 'agendar calendario reservas horarios' },
+            ],
+          },
+          {
+            name: 'Referência',
+            items: [
+              { id: 'horarios', title: 'Grade de Horários', icon: '⏰', keywords: '07:00 07:50 09:30 09:50 12:20 intervalo double booking' },
+              { id: 'suporte', title: 'Suporte e Equipe', icon: '🛠️', keywords: 'equipe testes pest comandos ajuda' },
+            ],
+          },
+        ],
+
+        get allPages() {
+          return this.menuGroups.flatMap((g) => g.items.map((item) => ({ ...item, group: g.name })));
+        },
+
+        get currentPageMeta() {
+          return this.allPages.find((p) => p.id === this.activePage) || this.allPages[0];
+        },
+
+        get filteredPages() {
+          const q = this.search.trim().toLowerCase();
+          if (!q) return [];
+          return this.allPages.filter(
+            (p) => p.title.toLowerCase().includes(q) || p.keywords.toLowerCase().includes(q)
+          );
+        },
+
+        selectPage(id) {
+          this.activePage = id;
+          this.sidebarOpen = false;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        toggleDark() {
+          this.darkMode = !this.darkMode;
+        },
+      };
+    }
+  </script>
+</body>
+</html>
