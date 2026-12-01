@@ -36,12 +36,15 @@
                 'piso' => $l->piso,
                 'especificacoes' => $l->especificacoes_padrao,
                 'maquinas' => $l->maquinas->map(fn ($m) => [
+                    'id' => $m->id,
                     'identificacao' => $m->identificacao,
                     'processador' => $m->processador,
                     'placa_video' => $m->placa_video,
                     'memoria_ram' => $m->memoria_ram,
                     'status' => $m->status,
                     'observacoes' => $m->observacoes,
+                    'tem_chamado_ativo' => $m->manutencaoAtiva !== null,
+                    'reportar_url' => route('manutencoes.store', $m),
                 ])->values()->all(),
             ])
         )->values();
@@ -137,7 +140,7 @@
             </div>
 
             {{-- Inventário de Máquinas (apenas para Laboratórios) --}}
-            <div x-show="espacoSelecionado?.tipo === 'laboratorio' && (espacoSelecionado?.maquinas?.length ?? 0) > 0" x-data="{ mostrarMaquinas: false }" class="bg-gray-50 rounded-xl p-4 border border-gray-200">
+            <div x-show="espacoSelecionado?.tipo === 'laboratorio' && (espacoSelecionado?.maquinas?.length ?? 0) > 0" x-data="{ mostrarMaquinas: false, modalAberto: false, maquinaAlvo: null }" class="bg-gray-50 rounded-xl p-4 border border-gray-200">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="text-sm font-semibold text-gray-800">
                         💻 Inventário de Máquinas:
@@ -151,18 +154,57 @@
                     </button>
                 </div>
 
-                <div x-show="mostrarMaquinas" x-cloak class="mt-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                <div x-show="mostrarMaquinas" x-cloak class="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                     <template x-for="m in (espacoSelecionado?.maquinas ?? [])" :key="m.identificacao">
                         <div
                             :class="m.status === 'disponivel'
                                 ? 'bg-green-50 border-green-200 text-green-800'
                                 : (m.status === 'em_manutencao' ? 'bg-yellow-50 border-yellow-200 text-yellow-800' : 'bg-red-50 border-red-200 text-red-700')"
-                            class="p-2 rounded-lg border text-xs"
+                            class="p-2.5 rounded-lg border text-xs flex flex-col justify-between gap-1.5"
                         >
-                            <div class="font-bold" x-text="m.identificacao"></div>
-                            <div class="text-[10px] uppercase font-semibold" x-text="m.status === 'disponivel' ? 'Disponível' : (m.status === 'em_manutencao' ? 'Manutenção' : 'Indisponível')"></div>
+                            <div>
+                                <div class="font-bold" x-text="m.identificacao"></div>
+                                <div class="text-[10px] uppercase font-semibold" x-text="m.status === 'disponivel' ? 'Disponível' : (m.status === 'em_manutencao' ? 'Manutenção' : 'Indisponível')"></div>
+                            </div>
+                            <template x-if="m.tem_chamado_ativo">
+                                <span class="text-[10px] font-semibold text-amber-700">Chamado aberto</span>
+                            </template>
+                            <template x-if="!m.tem_chamado_ativo">
+                                <button
+                                    type="button"
+                                    @click="maquinaAlvo = m; modalAberto = true"
+                                    class="text-[10px] font-semibold underline text-left text-gray-700 hover:text-red-700"
+                                >
+                                    Reportar defeito
+                                </button>
+                            </template>
                         </div>
                     </template>
+                </div>
+
+                {{-- Modal para abrir chamado de manutenção --}}
+                <div x-show="modalAberto" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 p-4">
+                    <div @click.away="modalAberto = false" class="bg-white rounded-xl shadow-lg p-6 max-w-md w-full">
+                        <h4 class="text-lg font-bold text-gray-900 mb-1">Reportar Defeito</h4>
+                        <p class="text-xs text-gray-500 mb-4">
+                            Máquina: <strong x-text="maquinaAlvo?.identificacao"></strong> (<span x-text="espacoSelecionado?.nome"></span>)
+                        </p>
+                        <form :action="maquinaAlvo?.reportar_url" method="POST" class="space-y-4">
+                            @csrf
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Descreva o problema encontrado</label>
+                                <textarea name="descricao_problema" rows="3" required minlength="5" placeholder="Ex: Monitor não liga, teclado com tecla faltando..." class="w-full rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]"></textarea>
+                            </div>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" @click="modalAberto = false" class="px-4 py-2 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-red-600 text-white rounded-lg hover:bg-red-700">
+                                    Enviar Chamado
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
 
