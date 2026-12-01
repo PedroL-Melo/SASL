@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AgendamentoController;
 use App\Http\Controllers\LaboratorioController;
+use App\Http\Controllers\MaquinaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SalaController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,14 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:gestor_espacos')->group(function () {
         Route::resource('salas', SalaController::class);
         Route::resource('laboratorios', LaboratorioController::class);
+    });
+
+    // Gestão de inventário de máquinas dos laboratórios (Gestor de Espaços e Admin)
+    Route::middleware('role:gestor_espacos,admin')->group(function () {
+        Route::get('/laboratorios/{laboratorio}/maquinas', [MaquinaController::class, 'index'])->name('laboratorios.maquinas.index');
+        Route::post('/laboratorios/{laboratorio}/maquinas', [MaquinaController::class, 'store'])->name('laboratorios.maquinas.store');
+        Route::patch('/laboratorios/{laboratorio}/maquinas/{maquina}', [MaquinaController::class, 'update'])->name('laboratorios.maquinas.update');
+        Route::delete('/laboratorios/{laboratorio}/maquinas/{maquina}', [MaquinaController::class, 'destroy'])->name('laboratorios.maquinas.destroy');
     });
 
     // Solicitação de agendamentos (exclusivo Aluno)

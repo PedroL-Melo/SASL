@@ -18,6 +18,7 @@
           <th class="p-4 font-semibold">Nome</th>
           <th class="p-4 font-semibold">Bloco / Piso</th>
           <th class="p-4 font-semibold">Capacidade</th>
+          <th class="p-4 font-semibold">Especificações</th>
           <th class="p-4 font-semibold">Status</th>
           <th class="p-4 font-semibold text-right">Ações</th>
         </tr>
@@ -27,7 +28,8 @@
           <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
             <td class="p-4 text-gray-800 font-medium">{{ $lab->nome }}</td>
             <td class="p-4 text-gray-600">Bloco {{ $lab->bloco }} - {{ $lab->piso === 0 ? 'Térreo' : $lab->piso . 'º andar' }}</td>
-            <td class="p-4 text-gray-600">{{ $lab->capacidade }} pessoas</td>
+            <td class="p-4 text-gray-600">{{ $lab->capacidade }} alunos</td>
+            <td class="p-4 text-gray-600 text-xs">{{ $lab->especificacoes_padrao }}</td>
             <td class="p-4">
               @if($lab->status_laboratorio === 'disponivel')
                 <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase">Disponível</span>
@@ -38,6 +40,7 @@
               @endif
             </td>
             <td class="p-4 text-right space-x-2">
+              <a href="{{ route('laboratorios.maquinas.index', $lab) }}" class="text-green-700 hover:text-green-900 font-medium text-sm">Máquinas</a>
               <a href="{{ route('laboratorios.edit', $lab) }}" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Editar</a>
               <form action="{{ route('laboratorios.destroy', $lab) }}" method="POST" class="inline" onsubmit="return confirm('Tem certeza que deseja apagar este laboratório?')">
                 @csrf
