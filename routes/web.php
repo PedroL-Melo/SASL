@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AgendamentoController;
 use App\Http\Controllers\LaboratorioController;
+use App\Http\Controllers\ManutencaoController;
 use App\Http\Controllers\MaquinaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SalaController;
@@ -41,6 +42,14 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:gestor_espacos')->group(function () {
         Route::resource('salas', SalaController::class);
         Route::resource('laboratorios', LaboratorioController::class);
+        Route::get('/manutencoes', [ManutencaoController::class, 'index'])->name('manutencoes.index');
+        Route::patch('/manutencoes/{manutencao}', [ManutencaoController::class, 'update'])->name('manutencoes.update');
+    });
+
+    // Abertura e acompanhamento de chamados de manutenção (usuários ativos, bloqueia pendente)
+    Route::middleware('role:aluno,aprovador,gestor_espacos,admin')->group(function () {
+        Route::get('/meus-chamados', [ManutencaoController::class, 'minhas'])->name('manutencoes.minhas');
+        Route::post('/maquinas/{maquina}/manutencoes', [ManutencaoController::class, 'store'])->name('manutencoes.store');
     });
 
     // Gestão de inventário de máquinas dos laboratórios (Gestor de Espaços e Admin)
