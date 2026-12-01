@@ -71,6 +71,11 @@ class User extends Authenticatable
         return $this->hasMany(Agendamento::class);
     }
 
+    public function manutencoes()
+    {
+        return $this->hasMany(Manutencao::class);
+    }
+
     public function isPendente(): bool
     {
         return $this->role === self::ROLE_PENDENTE;
