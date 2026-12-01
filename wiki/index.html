@@ -297,6 +297,13 @@ docker compose exec app php artisan migrate --seed</code></pre>
             <li>Localize o usuário na tabela (contas <code>pendente</code> aparecem no topo).</li>
             <li>Selecione o novo cargo (<code>aluno</code>, <code>gestor_espacos</code>, <code>aprovador</code> ou <code>admin</code>) e clique em <strong>Salvar</strong>.</li>
           </ol>
+
+          <figure class="rounded-xl overflow-hidden border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            <img src="images/admin.png" alt="Painel do Admin Principal no SASL" class="w-full h-auto block" loading="lazy" />
+            <figcaption class="px-4 py-2.5 text-xs text-gray-500 dark:text-slate-400 border-t border-gray-100 dark:border-slate-800">
+              Tela inicial do <strong>Admin Principal</strong> exibindo no menu lateral as opções <em>Início</em> e <em>Usuários</em>.
+            </figcaption>
+          </figure>
         </article>
 
         <!-- PÁGINA 5: TUTORIAL GESTOR -->
@@ -311,6 +318,13 @@ docker compose exec app php artisan migrate --seed</code></pre>
             <li>Clique em <strong>+ Nova Sala</strong> (ou <strong>+ Novo Laboratório</strong>) e informe nome, <strong>capacidade de alunos</strong>, bloco, piso e status (<code>disponivel</code>, <code>manutencao</code> ou <code>inativo</code>).</li>
             <li>Apenas espaços com status <code>disponivel</code> aparecem para agendamento dos alunos.</li>
           </ol>
+
+          <figure class="rounded-xl overflow-hidden border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            <img src="images/gestor-espacos.png" alt="Painel do Gestor de Espaços no SASL" class="w-full h-auto block" loading="lazy" />
+            <figcaption class="px-4 py-2.5 text-xs text-gray-500 dark:text-slate-400 border-t border-gray-100 dark:border-slate-800">
+              Tela inicial do <strong>Gestor de Espaços</strong> com acesso dedicado a <em>Salas</em> e <em>Laboratórios</em> no menu lateral.
+            </figcaption>
+          </figure>
         </article>
 
         <!-- PÁGINA 6: TUTORIAL APROVADOR -->
@@ -325,6 +339,13 @@ docker compose exec app php artisan migrate --seed</code></pre>
             <li>Para cada pedido pendente, clique diretamente em <strong>Aprovar</strong> ou <strong>Rejeitar</strong>.</li>
             <li>O sistema valida automaticamente conflitos de horário antes de aprovar qualquer reserva.</li>
           </ol>
+
+          <figure class="rounded-xl overflow-hidden border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            <img src="images/aprovador.png" alt="Painel do Aprovador no SASL" class="w-full h-auto block" loading="lazy" />
+            <figcaption class="px-4 py-2.5 text-xs text-gray-500 dark:text-slate-400 border-t border-gray-100 dark:border-slate-800">
+              Tela inicial do <strong>Aprovador</strong> exibindo o menu <em>Solicitações</em> para análise de reservas.
+            </figcaption>
+          </figure>
         </article>
 
         <!-- PÁGINA 7: TUTORIAL ALUNO -->
@@ -341,6 +362,13 @@ docker compose exec app php artisan migrate --seed</code></pre>
             <li>Clique em um ou mais blocos <strong>Disponíveis</strong> (verdes) e clique em <strong>Confirmar Agendamento</strong>.</li>
             <li>Acompanhe o status (<code>pendente</code>, <code>aprovado</code>, <code>rejeitado</code>) em <strong>Minhas reservas</strong>.</li>
           </ol>
+
+          <figure class="rounded-xl overflow-hidden border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            <img src="images/aluno.png" alt="Painel do Aluno no SASL" class="w-full h-auto block" loading="lazy" />
+            <figcaption class="px-4 py-2.5 text-xs text-gray-500 dark:text-slate-400 border-t border-gray-100 dark:border-slate-800">
+              Tela inicial do <strong>Aluno</strong> com os cards de espaços, capacidade de alunos e menu <em>Agendar</em> / <em>Minhas reservas</em>.
+            </figcaption>
+          </figure>
         </article>
 
         <!-- PÁGINA 8: GRADE DE HORÁRIOS -->
