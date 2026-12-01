@@ -29,24 +29,24 @@
         <form action="{{ route('laboratorios.maquinas.store', $laboratorio) }}" method="POST" class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
             @csrf
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Identificação</label>
-                <input type="text" name="identificacao" value="{{ old('identificacao') }}" placeholder="PC-26" required class="w-full rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]">
+                <label for="identificacao" class="block text-xs font-medium text-gray-800 mb-1">Identificação</label>
+                <input id="identificacao" type="text" name="identificacao" value="{{ old('identificacao') }}" placeholder="PC-26" required class="w-full rounded-lg border-gray-400 text-sm focus:border-[#496b3f] focus:ring-[#496b3f]">
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Processador</label>
-                <input type="text" name="processador" value="{{ old('processador', 'Intel Core i5') }}" required class="w-full rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]">
+                <label for="processador" class="block text-xs font-medium text-gray-800 mb-1">Processador</label>
+                <input id="processador" type="text" name="processador" value="{{ old('processador', 'Intel Core i5') }}" required class="w-full rounded-lg border-gray-400 text-sm focus:border-[#496b3f] focus:ring-[#496b3f]">
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Placa de Vídeo</label>
-                <input type="text" name="placa_video" value="{{ old('placa_video', 'NVIDIA RTX 3050') }}" required class="w-full rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]">
+                <label for="placa_video" class="block text-xs font-medium text-gray-800 mb-1">Placa de Vídeo</label>
+                <input id="placa_video" type="text" name="placa_video" value="{{ old('placa_video', 'NVIDIA RTX 3050') }}" required class="w-full rounded-lg border-gray-400 text-sm focus:border-[#496b3f] focus:ring-[#496b3f]">
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Memória RAM</label>
-                <input type="text" name="memoria_ram" value="{{ old('memoria_ram', '16GB') }}" required class="w-full rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]">
+                <label for="memoria_ram" class="block text-xs font-medium text-gray-800 mb-1">Memória RAM</label>
+                <input id="memoria_ram" type="text" name="memoria_ram" value="{{ old('memoria_ram', '16GB') }}" required class="w-full rounded-lg border-gray-400 text-sm focus:border-[#496b3f] focus:ring-[#496b3f]">
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Status</label>
-                <select name="status" class="w-full rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]">
+                <label for="status_maquina" class="block text-xs font-medium text-gray-800 mb-1">Status</label>
+                <select id="status_maquina" name="status" class="w-full rounded-lg border-gray-400 text-sm focus:border-[#496b3f] focus:ring-[#496b3f]">
                     <option value="disponivel">Disponível</option>
                     <option value="em_manutencao">Em Manutenção</option>
                     <option value="indisponivel">Indisponível</option>

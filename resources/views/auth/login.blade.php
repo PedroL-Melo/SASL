@@ -25,9 +25,9 @@
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
         </div>
-        <input id="email" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="Seu@email.com">
+        <input id="email" class="block w-full pl-10 pr-3 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-green-700 sm:text-sm" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="Seu@email.com" @if($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @endif>
       </div>
-      <x-input-error :messages="$errors->get('email')" class="mt-2" />
+      <x-input-error id="email-error" :messages="$errors->get('email')" class="mt-2" />
     </div>
 
     <!-- Password -->
@@ -37,16 +37,17 @@
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
         </div>
-        <input id="password" class="block w-full pl-10 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+        <input id="password" class="block w-full pl-10 pr-10 py-2 border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-green-700 focus:border-green-700 sm:text-sm"
                 type="password"
                 name="password"
-                required autocomplete="current-password" placeholder="Digite sua senha">
-        <div class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 cursor-pointer" onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-        </div>
+                required autocomplete="current-password" placeholder="Digite sua senha"
+                @if($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif>
+        <button type="button" aria-label="Mostrar ou ocultar senha" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 rounded" onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+        </button>
       </div>
-      <p class="text-xs text-gray-500 mt-1">A senha deve ter pelo menos 8 caracteres.</p>
-      <x-input-error :messages="$errors->get('password')" class="mt-2" />
+      <p class="text-xs text-gray-600 mt-1">A senha deve ter pelo menos 8 caracteres.</p>
+      <x-input-error id="password-error" :messages="$errors->get('password')" class="mt-2" />
     </div>
 
     <!-- Remember Me -->
