@@ -75,15 +75,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Criação de um Laboratório
-        Laboratorio::firstOrCreate(
-            ['nome' => 'Laboratório 1'],
-            [
-                'capacidade' => 25,
-                'bloco' => 'B',
-                'piso' => 0,
-                'status_laboratorio' => 'disponivel',
-            ]
-        );
+        // Criação de Laboratórios padrão e inventário de máquinas
+        $this->call(LaboratorioSeeder::class);
     }
 }
