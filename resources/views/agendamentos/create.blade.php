@@ -7,7 +7,7 @@
     </div>
 
     @if($errors->any())
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+        <div role="alert" aria-live="assertive" class="mb-6 p-4 bg-red-50 border border-red-300 text-red-800 rounded-xl text-sm">
             <ul class="list-disc list-inside space-y-1">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -66,8 +66,8 @@
         class="space-y-6"
     >
         <div>
-            <h2 class="text-2xl font-bold text-gray-800">Solicitar Novo Agendamento</h2>
-            <p class="text-sm text-gray-500 mt-1">Escolha uma sala ou laboratório, selecione a data e clique nos horários disponíveis.</p>
+            <h1 class="text-2xl font-bold text-gray-900">Solicitar Novo Agendamento</h1>
+            <p class="text-sm text-gray-600 mt-1">Escolha uma sala ou laboratório, selecione a data e clique nos horários disponíveis.</p>
         </div>
 
         {{-- 1. Seleção do Espaço com Capacidade Visível --}}
@@ -183,23 +183,31 @@
                 </div>
 
                 {{-- Modal para abrir chamado de manutenção --}}
-                <div x-show="modalAberto" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 p-4">
+                <div
+                    x-show="modalAberto"
+                    x-cloak
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="titulo-modal-defeito"
+                    @keydown.escape.window="if (modalAberto) { modalAberto = false; $nextTick(() => $el.previousElementSibling?.querySelector('button')?.focus()); }"
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
+                >
                     <div @click.away="modalAberto = false" class="bg-white rounded-xl shadow-lg p-6 max-w-md w-full">
-                        <h4 class="text-lg font-bold text-gray-900 mb-1">Reportar Defeito</h4>
-                        <p class="text-xs text-gray-500 mb-4">
+                        <h4 id="titulo-modal-defeito" class="text-lg font-bold text-gray-900 mb-1">Reportar Defeito</h4>
+                        <p class="text-xs text-gray-600 mb-4">
                             Máquina: <strong x-text="maquinaAlvo?.identificacao"></strong> (<span x-text="espacoSelecionado?.nome"></span>)
                         </p>
                         <form :action="maquinaAlvo?.reportar_url" method="POST" class="space-y-4">
                             @csrf
                             <div>
-                                <label class="block text-xs font-medium text-gray-700 mb-1">Descreva o problema encontrado</label>
-                                <textarea name="descricao_problema" rows="3" required minlength="5" placeholder="Ex: Monitor não liga, teclado com tecla faltando..." class="w-full rounded-lg border-gray-300 text-sm focus:border-[#76A068] focus:ring-[#76A068]"></textarea>
+                                <label for="descricao_problema" class="block text-xs font-medium text-gray-800 mb-1">Descreva o problema encontrado</label>
+                                <textarea id="descricao_problema" name="descricao_problema" rows="3" required minlength="5" placeholder="Ex: Monitor não liga, teclado com tecla faltando..." class="w-full rounded-lg border-gray-400 text-sm focus:border-[#496b3f] focus:ring-[#496b3f]"></textarea>
                             </div>
                             <div class="flex justify-end gap-2">
-                                <button type="button" @click="modalAberto = false" class="px-4 py-2 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                                <button type="button" @click="modalAberto = false" class="px-4 py-2 text-xs font-semibold bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#496b3f]">
                                     Cancelar
                                 </button>
-                                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-red-600 text-white rounded-lg hover:bg-red-700">
+                                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-red-700 text-white rounded-lg hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700">
                                     Enviar Chamado
                                 </button>
                             </div>
@@ -232,26 +240,31 @@
             </div>
 
             {{-- Estado de carregamento --}}
-            <div x-show="carregando" class="py-8 text-center text-sm text-gray-500">
+            <div x-show="carregando" role="status" aria-live="polite" class="py-8 text-center text-sm text-gray-600">
                 Carregando horários disponíveis...
             </div>
 
             {{-- Grade de Horários por Turno --}}
-            <div x-show="!carregando" class="space-y-5">
+            <div x-show="!carregando" aria-live="polite" class="space-y-5">
                 <template x-for="turno in turnos" :key="turno.nome">
                     <div>
-                        <h4 class="text-sm font-bold text-gray-700 mb-2" x-text="turno.nome"></h4>
+                        <h4 class="text-sm font-bold text-gray-800 mb-2" x-text="turno.nome"></h4>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
                             <template x-for="slot in turno.horarios" :key="slot.valor">
                                 <button
                                     type="button"
                                     :disabled="slot.status !== 'disponivel'"
+                                    :aria-pressed="horariosSelecionados.includes(slot.valor).toString()"
+                                    :aria-label="slot.label + ' — ' + rotuloStatus(slot) + (slot.status === 'disponivel' ? ' — clique para selecionar' : '')"
                                     @click="toggleHorario(slot)"
                                     :class="classeSlot(slot)"
-                                    class="p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1"
+                                    class="p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#496b3f] focus-visible:ring-offset-2"
                                 >
                                     <span class="text-sm font-bold" x-text="slot.label"></span>
-                                    <span class="text-[11px] uppercase font-semibold" x-text="rotuloStatus(slot)"></span>
+                                    <span class="text-[11px] uppercase font-semibold inline-flex items-center gap-1">
+                                        <span aria-hidden="true" x-text="slot.status === 'disponivel' ? '✓' : (slot.status === 'pendente' ? '⏳' : '✕')"></span>
+                                        <span x-text="rotuloStatus(slot)"></span>
+                                    </span>
                                 </button>
                             </template>
                         </div>
