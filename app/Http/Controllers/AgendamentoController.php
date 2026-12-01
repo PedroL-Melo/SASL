@@ -34,7 +34,10 @@ class AgendamentoController extends Controller
     public function create()
     {
         $salas = Sala::where('status_sala', 'disponivel')->orderBy('nome')->get();
-        $laboratorios = Laboratorio::where('status_laboratorio', 'disponivel')->orderBy('nome')->get();
+        $laboratorios = Laboratorio::with('maquinas')
+            ->where('status_laboratorio', 'disponivel')
+            ->orderBy('nome')
+            ->get();
         $turnos = config('horarios.turnos', []);
 
         return view('agendamentos.create', compact('salas', 'laboratorios', 'turnos'));
