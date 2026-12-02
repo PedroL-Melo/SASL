@@ -66,43 +66,42 @@
         class="space-y-6"
     >
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Solicitar Novo Agendamento</h1>
-            <p class="text-sm text-gray-600 mt-1">Escolha uma sala ou laboratório, selecione a data e clique nos horários disponíveis.</p>
+            <h1 class="text-2xl font-semibold text-slate-900">Solicitar novo agendamento</h1>
+            <p class="text-sm text-slate-600 mt-1">Escolha uma sala ou laboratório, selecione a data e clique nos horários disponíveis</p>
         </div>
 
         {{-- 1. Seleção do Espaço com Capacidade Visível --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <h3 class="text-base font-bold text-gray-800 mb-4">1. Selecione o Espaço</h3>
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h2 class="text-sm font-semibold text-slate-900 mb-4">1. Selecione o espaço</h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                 <template x-for="espaco in espacos" :key="espaco.tipo + '-' + espaco.id">
                     <button
                         type="button"
                         @click="selecionarEspaco(espaco)"
                         :class="isEspacoSelecionado(espaco)
-                            ? 'border-[#76A068] bg-green-50 ring-2 ring-[#76A068]'
-                            : 'border-gray-200 bg-white hover:border-[#76A068]'"
-                        class="text-left p-4 rounded-xl border transition-all flex flex-col justify-between"
+                            ? 'border-green-800 bg-green-50 ring-2 ring-green-800'
+                            : 'border-slate-200 bg-white hover:border-slate-400'"
+                        class="text-left p-4 rounded-xl border transition-all flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-800"
                     >
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span
-                                    class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
-                                    :class="espaco.tipo === 'sala' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'"
+                                    class="text-xs font-medium text-slate-500"
                                     x-text="espaco.tipo === 'sala' ? 'Sala' : 'Laboratório'"
                                 ></span>
                             </div>
-                            <div class="font-bold text-gray-900 text-base" x-text="espaco.nome"></div>
-                            <div class="text-xs text-gray-500 mt-0.5" x-text="'Bloco ' + espaco.bloco + ' - ' + (espaco.piso === 0 ? 'Térreo' : espaco.piso + 'º andar')"></div>
+                            <div class="font-semibold text-slate-900 text-sm" x-text="espaco.nome"></div>
+                            <div class="text-xs text-slate-500 mt-0.5" x-text="'Bloco ' + espaco.bloco + ' • ' + (espaco.piso === 0 ? 'Térreo' : espaco.piso + 'º andar')"></div>
                         </div>
 
-                        <div class="mt-3 pt-2 border-t border-gray-100 space-y-1">
-                            <div class="text-xs font-semibold text-gray-700" x-text="'Capacidade: ' + espaco.capacidade + ' alunos'"></div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1">
+                            <div class="font-mono tabular-nums text-xs font-medium text-slate-700" x-text="'Capacidade: ' + espaco.capacidade + ' alunos'"></div>
                             <template x-if="espaco.tipo === 'laboratorio' && espaco.especificacoes">
-                                <div class="text-[11px] text-purple-700 font-medium" x-text="espaco.especificacoes"></div>
+                                <div class="font-mono text-[11px] text-slate-600" x-text="espaco.especificacoes"></div>
                             </template>
                             <template x-if="espaco.tipo === 'laboratorio' && espaco.maquinas.length > 0">
-                                <div class="text-[11px] text-gray-500" x-text="espaco.maquinas.filter(m => m.status === 'disponivel').length + ' de ' + espaco.maquinas.length + ' máquinas disponíveis'"></div>
+                                <div class="font-mono tabular-nums text-[11px] text-green-800" x-text="espaco.maquinas.filter(m => m.status === 'disponivel').length + ' de ' + espaco.maquinas.length + ' máquinas disponíveis'"></div>
                             </template>
                         </div>
                     </button>
@@ -140,16 +139,19 @@
             </div>
 
             {{-- Inventário de Máquinas (apenas para Laboratórios) --}}
-            <div x-show="espacoSelecionado?.tipo === 'laboratorio' && (espacoSelecionado?.maquinas?.length ?? 0) > 0" x-data="{ mostrarMaquinas: false, modalAberto: false, maquinaAlvo: null }" class="bg-gray-50 rounded-xl p-4 border border-gray-200">
+            <div x-show="espacoSelecionado?.tipo === 'laboratorio' && (espacoSelecionado?.maquinas?.length ?? 0) > 0" x-data="{ mostrarMaquinas: false, modalAberto: false, maquinaAlvo: null }" class="bg-slate-50 rounded-xl p-4 border border-slate-200">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-sm font-semibold text-gray-800">
-                        💻 Inventário de Máquinas:
-                        <span class="text-green-700" x-text="(espacoSelecionado?.maquinas ?? []).filter(m => m.status === 'disponivel').length"></span>
-                        de
-                        <span x-text="(espacoSelecionado?.maquinas ?? []).length"></span>
-                        máquinas disponíveis
+                    <div class="text-sm font-medium text-slate-900 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        <span>
+                            Inventário de máquinas:
+                            <span class="font-mono tabular-nums text-green-800 font-semibold" x-text="(espacoSelecionado?.maquinas ?? []).filter(m => m.status === 'disponivel').length"></span>
+                            de
+                            <span class="font-mono tabular-nums font-semibold" x-text="(espacoSelecionado?.maquinas ?? []).length"></span>
+                            disponíveis
+                        </span>
                     </div>
-                    <button type="button" @click="mostrarMaquinas = !mostrarMaquinas" class="text-xs font-semibold text-[#608754] hover:underline">
+                    <button type="button" @click="mostrarMaquinas = !mostrarMaquinas" class="text-xs font-medium text-green-800 hover:text-green-900 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-800 rounded">
                         <span x-text="mostrarMaquinas ? 'Ocultar máquinas' : 'Ver lista de máquinas'"></span>
                     </button>
                 </div>
@@ -158,22 +160,25 @@
                     <template x-for="m in (espacoSelecionado?.maquinas ?? [])" :key="m.identificacao">
                         <div
                             :class="m.status === 'disponivel'
-                                ? 'bg-green-50 border-green-200 text-green-800'
-                                : (m.status === 'em_manutencao' ? 'bg-yellow-50 border-yellow-200 text-yellow-800' : 'bg-red-50 border-red-200 text-red-700')"
+                                ? 'bg-white border-slate-200 text-slate-900'
+                                : (m.status === 'em_manutencao' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-red-50 border-red-200 text-red-900')"
                             class="p-2.5 rounded-lg border text-xs flex flex-col justify-between gap-1.5"
                         >
                             <div>
-                                <div class="font-bold" x-text="m.identificacao"></div>
-                                <div class="text-[10px] uppercase font-semibold" x-text="m.status === 'disponivel' ? 'Disponível' : (m.status === 'em_manutencao' ? 'Manutenção' : 'Indisponível')"></div>
+                                <div class="font-mono tabular-nums font-semibold" x-text="m.identificacao"></div>
+                                <div class="text-[11px] inline-flex items-center gap-1 mt-0.5">
+                                    <span :class="m.status === 'disponivel' ? 'bg-green-700' : (m.status === 'em_manutencao' ? 'bg-amber-600' : 'bg-red-700')" class="w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
+                                    <span x-text="m.status === 'disponivel' ? 'Disponível' : (m.status === 'em_manutencao' ? 'Manutenção' : 'Indisponível')"></span>
+                                </div>
                             </div>
                             <template x-if="m.tem_chamado_ativo">
-                                <span class="text-[10px] font-semibold text-amber-700">Chamado aberto</span>
+                                <span class="text-[11px] font-medium text-amber-800">Chamado aberto</span>
                             </template>
                             <template x-if="!m.tem_chamado_ativo">
                                 <button
                                     type="button"
                                     @click="maquinaAlvo = m; modalAberto = true"
-                                    class="text-[10px] font-semibold underline text-left text-gray-700 hover:text-red-700"
+                                    class="text-[11px] font-medium underline underline-offset-2 text-left text-slate-600 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-800 rounded"
                                 >
                                     Reportar defeito
                                 </button>
@@ -258,11 +263,11 @@
                                     :aria-label="slot.label + ' — ' + rotuloStatus(slot) + (slot.status === 'disponivel' ? ' — clique para selecionar' : '')"
                                     @click="toggleHorario(slot)"
                                     :class="classeSlot(slot)"
-                                    class="p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#496b3f] focus-visible:ring-offset-2"
+                                    class="p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-800 focus-visible:ring-offset-2"
                                 >
-                                    <span class="text-sm font-bold" x-text="slot.label"></span>
-                                    <span class="text-[11px] uppercase font-semibold inline-flex items-center gap-1">
-                                        <span aria-hidden="true" x-text="slot.status === 'disponivel' ? '✓' : (slot.status === 'pendente' ? '⏳' : '✕')"></span>
+                                    <span class="font-mono tabular-nums text-sm font-medium" x-text="slot.label"></span>
+                                    <span class="text-xs font-medium inline-flex items-center gap-1.5">
+                                        <span :class="slot.status === 'disponivel' ? (horariosSelecionados.includes(slot.valor) ? 'bg-white' : 'bg-green-700') : (slot.status === 'pendente' ? 'bg-amber-600' : 'bg-red-700')" class="w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
                                         <span x-text="rotuloStatus(slot)"></span>
                                     </span>
                                 </button>
@@ -402,9 +407,9 @@
                         return 'bg-yellow-50 border-yellow-200 text-yellow-700 cursor-not-allowed opacity-85';
                     }
                     if (this.horariosSelecionados.includes(slot.valor)) {
-                        return 'bg-[#76A068] border-[#608754] text-white shadow-sm';
+                        return 'bg-green-800 border-green-900 text-white shadow-sm';
                     }
-                    return 'bg-green-50 border-green-200 text-green-800 hover:bg-green-100 cursor-pointer';
+                    return 'bg-white border-slate-300 text-slate-900 hover:border-green-800 hover:bg-green-50/50 cursor-pointer';
                 },
 
                 rotuloStatus(slot) {
