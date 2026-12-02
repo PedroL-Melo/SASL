@@ -14,37 +14,6 @@
   <!-- Scripts -->
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-  <style>
-    [x-cloak] { display: none !important; }
-    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
-    html.alto-contraste body,
-    html.alto-contraste .bg-slate-50,
-    html.alto-contraste .bg-slate-100 { background-color: #000 !important; color: #fff !important; }
-    html.alto-contraste aside,
-    html.alto-contraste header,
-    html.alto-contraste main,
-    html.alto-contraste footer,
-    html.alto-contraste .bg-white,
-    html.alto-contraste .bg-gray-50,
-    html.alto-contraste .bg-green-50,
-    html.alto-contraste .bg-amber-50,
-    html.alto-contraste .bg-red-50 { background-color: #0a0a0a !important; color: #fff !important; border-color: #ffd600 !important; }
-    html.alto-contraste .text-slate-900,
-    html.alto-contraste .text-slate-700,
-    html.alto-contraste .text-slate-600,
-    html.alto-contraste .text-slate-500,
-    html.alto-contraste .text-gray-900,
-    html.alto-contraste .text-gray-700,
-    html.alto-contraste .text-gray-600,
-    html.alto-contraste .text-green-800 { color: #fff !important; }
-    html.alto-contraste .bg-green-800,
-    html.alto-contraste .bg-green-900 { background-color: #ffd600 !important; color: #000 !important; border-color: #ffd600 !important; }
-    html.alto-contraste a,
-    html.alto-contraste button { outline-color: #ffd600 !important; }
-    html.alto-contraste input,
-    html.alto-contraste select,
-    html.alto-contraste textarea { background-color: #111 !important; color: #fff !important; border-color: #ffd600 !important; }
-  </style>
   <script>
     (function () {
       const fs = localStorage.getItem('sasl_font_scale');
